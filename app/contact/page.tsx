@@ -1,11 +1,9 @@
 import { Metadata } from "next";
-import ArchPlans from "@/components/ui/ArchPlans";
-import SheetWatermark from "@/components/ui/SheetWatermark";
 import ContactForm from "@/components/contact/ContactForm";
 import ContactInfo from "@/components/contact/ContactInfo";
 import MapSection from "@/components/contact/MapSection";
 import SEOStructuredData from "@/components/SEOStructuredData";
-import ContactHero from "@/components/contact/ContactHero";
+import PageHero from "@/components/site/PageHero";
 
 export const metadata: Metadata = {
   title: "Contact Us",
@@ -43,24 +41,25 @@ export default function ContactPage() {
   return (
     <>
       <SEOStructuredData type="LocalBusiness" />
-      <div className="pt-20 bg-[#fdfbf4] text-primary-dark min-h-[100dvh] relative z-10">
-        <ContactHero />
-
-        {/* Correspondence sheet */}
-        <section data-header-theme="light" className="relative bg-[#fdfbf4] py-14 sm:py-20 overflow-hidden">
-          {/* Sheet-index watermark */}
-      <ArchPlans tone="light" variant="titleblock" />
-          <SheetWatermark text="01" tone="dark" />
-          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid md:grid-cols-2 gap-6 sm:gap-8 md:gap-12 mb-8 sm:mb-10 md:mb-12">
-              <ContactForm />
-              <ContactInfo />
-            </div>
-            <MapSection />
+      <PageHero
+        crumb="Contact"
+        eyebrow="Free consultation · Site visits"
+        title="Let's build"
+        accent="together."
+        description="Share your plot, plans or just an idea. We'll visit, advise, and give you a transparent estimate."
+        image="/upcoming-projects/Proposed-Commercial-Building-Measurecon-Instruments-Tambaram.jpeg"
+      />
+      <section className="bg-paper py-20 sm:py-28">
+        <div className="container-site grid gap-12 lg:grid-cols-12 lg:gap-16">
+          <div className="lg:col-span-7">
+            <ContactForm />
           </div>
-        </section>
-      </div>
+          <div className="lg:col-span-5">
+            <ContactInfo />
+          </div>
+        </div>
+      </section>
+      <MapSection />
     </>
   );
 }
-

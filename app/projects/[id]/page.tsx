@@ -3,9 +3,7 @@ import { notFound } from "next/navigation";
 import projectsData from "@/data/projects.json";
 import projectDetails from "@/data/projectDetails";
 import ProjectDetailContent from "@/components/projects/ProjectDetailContent";
-import SheetWatermark from "@/components/ui/SheetWatermark";
-import ArrowLink from "@/components/ui/ArrowLink";
-import ArchPlans from "@/components/ui/ArchPlans";
+import CTABanner from "@/components/site/CTABanner";
 
 type Project = {
   id: number;
@@ -83,7 +81,9 @@ export default async function ProjectDetailPage({
     notFound();
   }
 
-  const code = `P-${String(project.id).padStart(2, "0")}`;
+  const index = projects.findIndex((p) => p.id === project.id);
+  const prev = index > 0 ? projects[index - 1] : projects[projects.length - 1];
+  const next = projects[(index + 1) % projects.length];
 
   const baseUrl = "https://www.delphinassociates.com";
   const breadcrumbSchema = {
@@ -97,41 +97,18 @@ export default async function ProjectDetailPage({
   };
 
   return (
-    <div className="pt-20 bg-[#fdfbf4] text-primary-dark min-h-[100dvh] relative z-10">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
-      <section data-header-theme="light" className="relative overflow-hidden">
-        {/* Drafting-paper ruling */}
-        <div
-          aria-hidden
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            backgroundImage: `linear-gradient(to right, rgba(18,18,18,0.045) 1px, transparent 1px),
-                              linear-gradient(to bottom, rgba(18,18,18,0.045) 1px, transparent 1px)`,
-            backgroundSize: "32px 32px",
-          }}
-        />
-        {/* Drafting margin rule */}
-        <span aria-hidden className="absolute left-6 sm:left-12 top-0 bottom-0 w-px bg-accent/25 pointer-events-none" />
-
-        {/* Background cross-section drawing */}
-        <ArchPlans tone="light" variant="section" />
-
-        {/* Drawing-code watermark */}
-        <SheetWatermark text={code} tone="dark" />
-
-        <div className="relative z-10 mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8 sm:py-14">
-          {/* Back to register */}
-          <ArrowLink href="/projects" tone="onLight" direction="back">
-            Back to Register
-          </ArrowLink>
-
-          <ProjectDetailContent project={project} detail={detail} />
-        </div>
-      </section>
-    </div>
+      <ProjectDetailContent
+        project={project}
+        detail={detail}
+        prev={{ id: prev.id, title: prev.title }}
+        next={{ id: next.id, title: next.title }}
+      />
+      <CTABanner title="Planning something" accent="similar?" />
+    </>
   );
 }
-

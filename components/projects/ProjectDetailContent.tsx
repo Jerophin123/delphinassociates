@@ -1,9 +1,13 @@
 "use client";
 
-import React from "react";
-import { motion } from "framer-motion";
 import Image from "next/image";
-import { MapPin, Calendar, Church, Home, Factory, GraduationCap, Route, Grid3x3, CheckCircle2 } from "lucide-react";
+import Link from "next/link";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { useRef } from "react";
+import { ArrowLeft, ArrowRight, Calendar, Check, MapPin } from "lucide-react";
+import SplitHeading from "../site/SplitHeading";
+import Reveal from "../site/Reveal";
+import Eyebrow from "../site/Eyebrow";
 import { useHPOE } from "../HPOE";
 
 type Project = {
@@ -23,217 +27,158 @@ type ProjectDetailExtras = {
   outcomes: string[];
 };
 
-type ProjectDetailContentProps = {
-  project: Project;
-  detail?: ProjectDetailExtras;
-};
-
-const getCategoryIcon = (category: string) => {
-  const categoryIcons: Record<string, typeof Church> = {
-    Church,
-    Residential: Home,
-    Industrial: Factory,
-    Institutional: GraduationCap,
-    Infrastructure: Route,
-  };
-  return categoryIcons[category] || Grid3x3;
-};
+const EASE = [0.16, 1, 0.3, 1] as const;
 
 export default function ProjectDetailContent({
   project,
   detail,
-}: ProjectDetailContentProps) {
-  const { tier, reducedMotion } = useHPOE();
-  const isHigh = tier === "high" && !reducedMotion;
-  const isStatic = tier === "low" || tier === "very-low" || reducedMotion;
-  const noReveal = tier === "very-low" || reducedMotion;
-  const categoryIcon = getCategoryIcon(project.category);
-  const code = `P-${String(project.id).padStart(2, "0")}`;
-
-  const reveal = (delay: number) => ({
-    initial: noReveal ? { opacity: 1, y: 0 } : { opacity: 0, y: 24, scale: 0.98 },
-    animate: { opacity: 1, y: 0, scale: 1 },
-    transition: {
-      duration: noReveal ? 0 : 0.7,
-      delay: noReveal ? 0 : delay,
-      ease: [0.21, 0.47, 0.32, 0.98] as const,
-    },
-  });
+  prev,
+  next,
+}: {
+  project: Project;
+  detail?: ProjectDetailExtras;
+  prev?: Pick<Project, "id" | "title">;
+  next?: Pick<Project, "id" | "title">;
+}) {
+  const heroRef = useRef<HTMLElement>(null);
+  const { splashDone: ready } = useHPOE();
+  const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
+  const y = useTransform(scrollYProgress, [0, 1], ["0%", "25%"]);
 
   return (
-    <div className="mt-8 sm:mt-10 grid lg:grid-cols-2 gap-6 sm:gap-10 items-start">
-      {/* Drawing panel - register-style image card */}
-      <motion.div {...reveal(0.05)} className="w-full lg:sticky lg:top-28">
-        <div
-          className={`group relative w-full overflow-hidden rounded-3xl bg-primary-dark ${
-            tier === "high" || tier === "mid" ? "shadow-[0_16px_40px_rgba(0,0,0,0.15)]" : ""
-          }`}
-        >
-          {project.image ? (
-            <Image
-              src={project.image}
-              alt={`${project.title} - ${project.category} construction project by Delphin Associates in ${project.location}`}
-              width={900}
-              height={700}
-              className={`h-full w-full object-cover ${isStatic ? "" : "transition-transform duration-700 ease-out group-hover:scale-[1.04]"}`}
-              sizes="(max-width: 768px) 100vw, 50vw"
-              priority
-            />
-          ) : (
-            <div className="flex aspect-[4/3] items-center justify-center bg-gradient-to-br from-primary-light to-primary-dark" aria-hidden>
-              {React.createElement(categoryIcon, { className: "w-20 h-20 text-accent/40" })}
-            </div>
-          )}
+    <>
+      {/* Hero */}
+      <section ref={heroRef} className="relative flex min-h-[88svh] items-end overflow-hidden bg-ink">
+        <motion.div style={{ y }} className="absolute inset-0">
+          <motion.div className="absolute inset-0" initial={{ scale: 1.2 }} animate={{ scale: 1 }} transition={{ duration: 2.4, ease: EASE }}>
+            {project.image && (
+              <Image
+                src={project.image}
+                alt={`${project.title} - ${project.category} construction project by Delphin Associates in ${project.location}`}
+                fill
+                priority
+                sizes="100vw"
+                className="object-cover"
+              />
+            )}
+          </motion.div>
+        </motion.div>
+        <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/50 to-ink/40" aria-hidden />
 
-          {/* Readability scrim */}
-          {tier !== "very-low" && (
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-black/0 to-black/10" aria-hidden />
-          )}
-
-          {/* Category chip */}
-          <div className="absolute top-4 left-4 z-10">
-            <span
-              className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-white ${
-                isHigh
-                  ? "liquid-glass-chip backdrop-blur-md bg-white/10 border-white/25"
-                  : tier === "very-low"
-                  ? "bg-black border-white/30"
-                  : "bg-black/70 border-white/15"
-              }`}
-            >
-              {React.createElement(categoryIcon, { className: "w-3.5 h-3.5", "aria-hidden": true })}
-              <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider">{project.category}</span>
+        <div className="container-site relative z-10 pb-16 pt-40">
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 0.2, ease: EASE }}>
+            <Link href="/projects" className="group inline-flex items-center gap-2 font-display text-sm font-semibold uppercase tracking-[0.2em] text-paper/70 hover:text-gold-400">
+              <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" aria-hidden /> All projects
+            </Link>
+          </motion.div>
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 1, delay: 0.3, ease: EASE }}
+            className="mt-8 flex flex-wrap items-center gap-4"
+          >
+            <span className="bg-gold-500 px-3 py-1 font-display text-xs font-semibold uppercase tracking-[0.2em] text-ink">{project.category}</span>
+            <span className="flex items-center gap-2 text-sm text-paper/70">
+              <MapPin className="h-4 w-4 text-gold-500" aria-hidden /> {project.location}
             </span>
-          </div>
-
-          {/* Drawing code + period */}
-          <span className="absolute top-5 right-5 z-10 text-right">
-            <span className="block font-display font-bold text-sm tracking-[0.2em] text-accent">{code}</span>
             {project.year && (
-              <span className="block text-[10px] font-bold tracking-[0.2em] text-white/70 uppercase mt-1">
-                {project.year}
+              <span className="flex items-center gap-2 text-sm text-paper/70">
+                <Calendar className="h-4 w-4 text-gold-500" aria-hidden /> {project.year}
               </span>
             )}
-          </span>
+          </motion.div>
+          <SplitHeading
+            as="h1"
+            play={ready}
+            delay={0.4}
+            lines={[project.title]}
+            className="mt-6 max-w-5xl font-display text-5xl font-bold uppercase leading-[0.92] tracking-tight text-paper sm:text-7xl lg:text-8xl"
+          />
         </div>
-      </motion.div>
+        <motion.span className="absolute bottom-0 left-0 h-[3px] w-full origin-left bg-gold-metal" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 1.6, delay: 0.4, ease: EASE }} aria-hidden />
+      </section>
 
-      {/* Specification column */}
-      <div className="w-full min-w-0">
-        {/* Eyebrow */}
-        <motion.div {...reveal(0.12)} className="flex items-center gap-3 mb-5">
-          <span className="font-display font-bold text-[11px] sm:text-xs text-accent-dark/70 tracking-[0.25em] uppercase">
-            Project Register - {code}
-          </span>
-          <span className="h-[2px] w-12 bg-accent"></span>
-        </motion.div>
+      {/* Overview + highlights */}
+      <section className="bg-paper py-20 text-ink sm:py-28">
+        <div className="container-site grid gap-14 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <Eyebrow tone="light">Project overview</Eyebrow>
+            <Reveal>
+              <p className="mt-8 text-2xl leading-relaxed text-ink/80 sm:text-3xl">{detail?.overview ?? project.description}</p>
+            </Reveal>
+          </div>
+          {detail?.highlights?.length ? (
+            <div className="lg:col-span-5">
+              <dl className="border-t border-ink/15">
+                {detail.highlights.map((h, i) => (
+                  <Reveal key={h.label} delay={i * 0.08} className="flex items-baseline justify-between gap-6 border-b border-ink/15 py-6">
+                    <dt className="font-display text-sm uppercase tracking-[0.2em] text-ink/55">{h.label}</dt>
+                    <dd className="font-display text-3xl font-bold sm:text-4xl">{h.value}</dd>
+                  </Reveal>
+                ))}
+              </dl>
+            </div>
+          ) : null}
+        </div>
+      </section>
 
-        <motion.h1
-          {...reveal(0.18)}
-          className="text-2xl sm:text-3xl md:text-4xl font-bold font-display text-primary-dark tracking-tight leading-[1.1]"
-        >
-          {project.title}
-        </motion.h1>
-
-        {/* Location / year microline */}
-        <motion.div
-          {...reveal(0.24)}
-          className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-[11px] sm:text-xs font-bold uppercase tracking-[0.2em] text-gray-500"
-        >
-          <span className="flex items-center gap-2">
-            <MapPin className="w-4 h-4 text-accent-dark" aria-hidden />
-            {project.location}
-          </span>
-          {project.year && (
-            <span className="flex items-center gap-2">
-              <span className="w-1 h-1 rotate-45 bg-accent/60 hidden sm:block" aria-hidden />
-              <Calendar className="w-4 h-4 text-accent-dark" aria-hidden />
-              {project.year}
-            </span>
-          )}
-        </motion.div>
-
-        <motion.p {...reveal(0.3)} className="mt-6 text-sm sm:text-base md:text-lg leading-relaxed text-gray-600 font-light">
-          {detail?.overview ?? project.description}
-        </motion.p>
-
-        {/* Highlights - flat stats band */}
-        {detail?.highlights?.length ? (
-          <motion.div {...reveal(0.38)} className="mt-8 border-y border-black/10 grid grid-cols-2 sm:grid-cols-3">
-            {detail.highlights.map((item, index) => (
-              <div
-                key={item.label}
-                className={`group py-5 sm:py-6 px-4 sm:px-5 ${index > 0 ? "border-l border-black/10" : ""} ${
-                  index > 1 ? "border-t sm:border-t-0" : ""
-                } ${index === 2 ? "border-l-0 sm:border-l col-span-2 sm:col-span-1" : ""}`}
-              >
-                <span
-                  className={`block text-lg sm:text-2xl font-display font-bold tracking-tight text-primary-dark ${
-                    isStatic ? "" : "transition-colors duration-500 group-hover:text-accent-dark"
-                  }`}
-                >
-                  {item.value}
-                </span>
-                <span className="block mt-1.5 text-[9px] sm:text-[10px] text-gray-500 font-bold tracking-[0.2em] uppercase">
-                  {item.label}
-                </span>
+      {/* Scope + outcomes */}
+      {(detail?.scopeOfWork?.length || detail?.outcomes?.length) && (
+        <section className="bg-ink py-20 text-paper sm:py-28">
+          <div className="container-site grid gap-16 lg:grid-cols-2">
+            {detail?.scopeOfWork?.length ? (
+              <div>
+                <Eyebrow>Scope of work</Eyebrow>
+                <ol className="mt-10 space-y-6">
+                  {detail.scopeOfWork.map((s, i) => (
+                    <Reveal as="li" key={s} delay={i * 0.06} y={20} className="flex gap-6 border-b border-paper/10 pb-6">
+                      <span className="font-display text-lg text-gold-500">0{i + 1}</span>
+                      <span className="text-lg leading-relaxed text-paper/80">{s}</span>
+                    </Reveal>
+                  ))}
+                </ol>
               </div>
-            ))}
-          </motion.div>
-        ) : null}
+            ) : null}
+            {detail?.outcomes?.length ? (
+              <div>
+                <Eyebrow>Outcomes</Eyebrow>
+                <ul className="mt-10 space-y-6">
+                  {detail.outcomes.map((o, i) => (
+                    <Reveal as="li" key={o} delay={i * 0.06} y={20} className="flex gap-5">
+                      <span className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center bg-gold-metal text-ink">
+                        <Check className="h-4 w-4" aria-hidden />
+                      </span>
+                      <span className="text-lg leading-relaxed text-paper/80">{o}</span>
+                    </Reveal>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+          </div>
+        </section>
+      )}
 
-        {/* Scope of work - specification list */}
-        {detail?.scopeOfWork?.length ? (
-          <motion.div {...reveal(0.46)} className="mt-8">
-            <div className="flex items-center gap-3 mb-5">
-              <span className="font-display font-bold text-[11px] sm:text-xs text-accent-dark/70 tracking-[0.25em] uppercase">
-                S-01
-              </span>
-              <span className="h-[2px] w-10 bg-accent"></span>
-              <h2 className="text-xs sm:text-sm font-bold text-accent-dark tracking-[0.2em] uppercase">
-                Scope of Work
-              </h2>
-            </div>
-            <ul className="space-y-3">
-              {detail.scopeOfWork.map((scope) => (
-                <li key={scope} className="flex gap-3 text-sm sm:text-base text-gray-600 font-light leading-relaxed">
-                  <span className="mt-2 w-1.5 h-1.5 rotate-45 bg-accent shrink-0" aria-hidden />
-                  <span>{scope}</span>
-                </li>
-              ))}
-            </ul>
-          </motion.div>
-        ) : null}
-
-        {/* Outcomes - dark ink block */}
-        {detail?.outcomes?.length ? (
-          <motion.div
-            {...reveal(0.54)}
-            className={`mt-8 rounded-3xl p-6 sm:p-8 border border-white/10 ${
-              tier === "very-low" ? "bg-black" : "bg-primary-dark"
-            } ${tier === "high" || tier === "mid" ? "shadow-[0_20px_50px_rgba(10,10,10,0.2)]" : ""}`}
-          >
-            <div className="flex items-center gap-3 mb-5">
-              <span className="font-display font-bold text-[11px] sm:text-xs text-accent/60 tracking-[0.25em] uppercase">
-                O-01
-              </span>
-              <span className="h-[2px] w-10 bg-accent"></span>
-              <h2 className="text-xs sm:text-sm font-bold text-accent tracking-[0.2em] uppercase">
-                Outcomes &amp; Impact
-              </h2>
-            </div>
-            <ul className="space-y-3">
-              {detail.outcomes.map((outcome) => (
-                <li key={outcome} className="flex gap-3 text-sm sm:text-base text-gray-300 font-light leading-relaxed">
-                  <CheckCircle2 className="mt-0.5 w-4 h-4 sm:w-5 sm:h-5 text-accent shrink-0" aria-hidden />
-                  <span>{outcome}</span>
-                </li>
-              ))}
-            </ul>
-            <span className="block h-[2px] w-10 bg-accent/60 mt-6" aria-hidden />
-          </motion.div>
-        ) : null}
-      </div>
-    </div>
+      {/* Prev / next */}
+      <nav className="grid border-t border-paper/10 bg-ink-900 sm:grid-cols-2" aria-label="More projects">
+        {prev ? (
+          <Link href={`/projects/${prev.id}`} className="group border-b border-paper/10 p-8 transition-colors hover:bg-ink-700 sm:border-b-0 sm:border-r sm:p-12">
+            <span className="flex items-center gap-2 font-display text-sm uppercase tracking-[0.2em] text-gold-400">
+              <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" aria-hidden /> Previous
+            </span>
+            <span className="mt-3 block font-display text-2xl font-bold uppercase text-paper sm:text-3xl">{prev.title}</span>
+          </Link>
+        ) : (
+          <span />
+        )}
+        {next && (
+          <Link href={`/projects/${next.id}`} className="group p-8 text-right transition-colors hover:bg-ink-700 sm:p-12">
+            <span className="flex items-center justify-end gap-2 font-display text-sm uppercase tracking-[0.2em] text-gold-400">
+              Next <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden />
+            </span>
+            <span className="mt-3 block font-display text-2xl font-bold uppercase text-paper sm:text-3xl">{next.title}</span>
+          </Link>
+        )}
+      </nav>
+    </>
   );
 }

@@ -1,12 +1,19 @@
 import { Metadata } from "next";
 import Hero from "@/components/Hero";
-import QuickIntro from "@/components/QuickIntro";
-import ProjectHighlights from "@/components/ProjectHighlights";
+import Intro from "@/components/home/Intro";
+import ScrollBuild from "@/components/home/ScrollBuild";
+import Marquee from "@/components/site/Marquee";
+import ServicesList from "@/components/home/ServicesList";
+import ProjectsShowcase from "@/components/home/ProjectsShowcase";
 import UpcomingProjects from "@/components/UpcomingProjects";
-import ServicesPreview from "@/components/ServicesPreview";
 import Testimonials from "@/components/Testimonials";
-import CTASection from "@/components/CTASection";
 import FAQ from "@/components/FAQ";
+import OrganizationStrengths from "@/components/about/OrganizationStrengths";
+import ManagementTeam from "@/components/about/ManagementTeam";
+import ContactSection from "@/components/home/ContactSection";
+import ExploreTiles from "@/components/home/ExploreTiles";
+import MapSection from "@/components/contact/MapSection";
+import { sectors } from "@/data/site";
 
 export const metadata: Metadata = {
   title: {
@@ -31,31 +38,28 @@ export const metadata: Metadata = {
     description:
       "You Dream We Build. Building Trust Through Quality Since 1999. Leading civil construction company in Chennai, Tamil Nadu, specializing in residential, industrial, commercial, institutional, and church projects.",
     url: "/",
-    images: [
-      {
-        url: "/logo.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Delphin Associates - Civil Engineers & Contractors",
-      },
-    ],
+    images: [{ url: "/logo.jpg", width: 1200, height: 630, alt: "Delphin Associates - Civil Engineers & Contractors" }],
   },
-  alternates: {
-    canonical: "/",
-  },
+  alternates: { canonical: "/" },
 };
 
 export default function Home() {
   return (
     <>
       <Hero />
-      <QuickIntro />
-      <ProjectHighlights />
-      <UpcomingProjects tone="light" sheetNo="03" sheetOf="06" watermark="03" archVariant="sunpath" />
-      <ServicesPreview />
+      <Intro />
+      <ScrollBuild />
+      <Marquee items={sectors} tone="light" />
+      <ServicesList />
+      <ProjectsShowcase />
+      <UpcomingProjects />
+      <OrganizationStrengths limit={3} more={{ href: "/about#why-us", label: "View all 6 promises" }} />
+      <ManagementTeam withEngineers more={{ href: "/team", label: "Meet the full team" }} />
       <Testimonials />
-      <CTASection />
       <FAQ />
+      <ContactSection />
+      <MapSection />
+      <ExploreTiles />
     </>
   );
 }

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Script from "next/script";
 import { Suspense } from "react";
-import { Inter, Montserrat } from "next/font/google";
+import { Barlow, Barlow_Condensed, Open_Sans } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -10,24 +10,29 @@ import SEOStructuredData from "@/components/SEOStructuredData";
 import GA from "@/components/GA";
 import VisitorTracking from "@/components/VisitorTracking";
 import FloatingChatbot from "@/components/FloatingChatbot";
-import ScrollToTop from "@/components/ScrollToTop";
 import { HPOE } from "@/components/HPOE";
-import CustomCursor from "@/components/ui/CustomCursor";
-import GlobalParticleNetwork from "@/components/GlobalParticleNetwork";
 import FrontendSecurity from "@/components/FrontendSecurity";
-import LiquidGlassManager from "@/components/LiquidGlassManager";
-import ScrollProgress from "@/components/ScrollProgress";
+import SmoothScroll from "@/components/site/SmoothScroll";
 
-const inter = Inter({
+const body = Barlow({
   subsets: ["latin"],
-  variable: "--font-inter",
+  weight: ["300", "400", "500", "600"],
+  variable: "--font-body",
   display: "swap",
 });
 
-const montserrat = Montserrat({
+// Wide humanist sans matching the lettering in the Delphin logo (wordmark only)
+const logo = Open_Sans({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-montserrat",
+  weight: ["600", "700"],
+  variable: "--font-logo",
+  display: "swap",
+});
+
+const display = Barlow_Condensed({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-display",
   display: "swap",
 });
 
@@ -160,9 +165,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en-IN" className="scroll-smooth">
+    <html lang="en-IN">
       <body
-        className={`${inter.variable} ${montserrat.variable} font-sans antialiased`}
+        className={`${body.variable} ${display.variable} ${logo.variable} bg-ink font-sans text-paper antialiased`}
       >
         <HPOE>
           <SEOStructuredData type="Organization" />
@@ -234,14 +239,10 @@ export default function RootLayout({
             <GA />
           </Suspense>
           <VisitorTracking />
-          <ScrollProgress />
+          <SmoothScroll />
           <Header />
           <main className="min-h-[100dvh]">{children}</main>
-          <CustomCursor />
-          <GlobalParticleNetwork />
-          <LiquidGlassManager />
           <FloatingChatbot />
-          <ScrollToTop />
           <Footer />
           <Analytics />
           <FrontendSecurity />

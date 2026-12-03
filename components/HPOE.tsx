@@ -1,9 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState, ReactNode, useRef } from "react";
-import Image from "next/image";
 import { AnimatePresence, motion, MotionConfig } from "framer-motion";
-import { Loader2 } from "lucide-react";
 import { classifyHardware, type HPOETier, type HardwareSpecs } from "@/lib/hpoe-classifier";
 
 export type { HPOETier, HardwareSpecs } from "@/lib/hpoe-classifier";
@@ -15,6 +13,8 @@ interface HPOEContextProps {
   coreCount: number;
   hardwareSpecs: HardwareSpecs | null;
   isInitialized: boolean;
+  /** True once the branded splash has finished; page intros wait for this. */
+  splashDone: boolean;
 }
 
 const HPOEContext = createContext<HPOEContextProps>({
@@ -24,6 +24,7 @@ const HPOEContext = createContext<HPOEContextProps>({
   coreCount: 4,
   hardwareSpecs: null,
   isInitialized: false,
+  splashDone: false,
 });
 
 export const useHPOE = () => useContext(HPOEContext);
@@ -36,9 +37,17 @@ export function HPOE({ children }: { children: ReactNode }) {
     coreCount: 4,
     hardwareSpecs: null,
     isInitialized: false,
+    splashDone: false,
   });
 
   const [isMounted, setIsMounted] = useState(false);
+  // Keep the branded splash on screen long enough for its roofline to draw
+  const [splashMinElapsed, setSplashMinElapsed] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setSplashMinElapsed(true), 2300);
+    return () => clearTimeout(t);
+  }, []);
+  const splashDone = metrics.isInitialized && splashMinElapsed;
 
   const currentTierRef = useRef<HPOETier>("high");
 
@@ -146,6 +155,7 @@ export function HPOE({ children }: { children: ReactNode }) {
         coreCount,
         hardwareSpecs: specs,
         isInitialized: false,
+        splashDone: false,
       });
 
       const initTimeout = setTimeout(() => {
@@ -326,39 +336,76 @@ export function HPOE({ children }: { children: ReactNode }) {
   }, [metrics.tier, metrics.reducedMotion]);
 
   return (
-    <HPOEContext.Provider value={metrics}>
+    <HPOEContext.Provider value={{ ...metrics, splashDone }}>
       {/* metrics.reducedMotion is fixed at initial detection. Keying MotionConfig
           off the LIVE tier caused DOM removeChild crashes: a mid-session watchdog
           downgrade to very-low flipped animation behavior while AnimatePresence
           exit nodes were in flight, orphaning them. */}
       <MotionConfig reducedMotion={metrics.reducedMotion ? 'always' : 'user'}>
         <AnimatePresence>
-          {!metrics.isInitialized && (
+          {!splashDone && (
             <motion.div
               key="performance-splash"
               initial={{ opacity: 1 }}
-              exit={{ opacity: 0, scale: 1.05, filter: "blur(10px)" }}
-              transition={{ duration: 0.8, ease: "easeInOut" }}
-              className={`fixed inset-0 z-[10000] flex flex-col items-center justify-center bg-background select-none`}
+              exit={{ clipPath: "inset(0 0 100% 0)" }}
+              transition={{ duration: 0.9, ease: [0.76, 0, 0.24, 1] }}
+              style={{ clipPath: "inset(0 0 0% 0)" }}
+              className="fixed inset-0 z-[10000] flex flex-col items-center justify-center bg-[#0B0B0B] select-none"
+              aria-label="Loading Delphin Associates"
             >
-              <div className="relative mb-8 w-32 h-32 md:w-48 md:h-48 overflow-hidden rounded-full shadow-2xl ring-4 ring-primary/10">
-                <Image
-                  src="/splash.png"
-                  alt="Delphin Associates Splash"
-                  fill
-                  sizes="(max-width: 768px) 128px, 192px"
-                  className="object-cover"
-                  priority
+              {/* The logo's roofline draws itself in gold */}
+              <svg viewBox="0 0 220 90" className="w-48 md:w-64" fill="none" aria-hidden>
+                <motion.path
+                  d="M4 86 L52 40 L76 60 L110 6 L144 60 L168 40 L216 86"
+                  stroke="#C9A24A"
+                  strokeWidth="6"
+                  strokeLinejoin="miter"
+                  initial={{ pathLength: 0 }}
+                  animate={{ pathLength: 1 }}
+                  transition={{ duration: 1.4, ease: [0.65, 0, 0.35, 1] }}
                 />
-              </div>
-
-              <div className="flex flex-col items-center gap-4">
-                <div className="animate-spin">
-                  <Loader2 className="w-8 h-8 text-primary" />
-                </div>
-                <p className="text-sm font-medium tracking-widest text-muted-foreground uppercase opacity-80 animate-pulse">
-                  Optimizing Experience
-                </p>
+                <motion.path
+                  d="M84 86 L110 50 L136 86"
+                  stroke="#E3C474"
+                  strokeWidth="5"
+                  initial={{ pathLength: 0 }}
+                  animate={{ pathLength: 1 }}
+                  transition={{ duration: 1, delay: 0.6, ease: [0.65, 0, 0.35, 1] }}
+                />
+              </svg>
+              {/* Wordmark: each line centred; padding-left offsets the trailing letter-spacing */}
+              <div className="mt-6 flex flex-col items-center text-center">
+                <motion.p
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 1, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                  className="pl-[0.25em] font-logo text-3xl font-bold uppercase tracking-[0.25em] text-[#F5F2EB] md:text-4xl"
+                >
+                  Delphin
+                </motion.p>
+                <motion.p
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 1, delay: 0.55, ease: [0.16, 1, 0.3, 1] }}
+                  className="mt-1 pl-[0.3em] font-logo text-sm font-bold uppercase tracking-[0.3em] text-[#C9A24A] md:text-base"
+                >
+                  Associates
+                </motion.p>
+                <motion.span
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: 1 }}
+                  transition={{ duration: 1, delay: 0.8, ease: [0.16, 1, 0.3, 1] }}
+                  className="mt-4 block h-px w-24 bg-[#C9A24A]/60"
+                  aria-hidden
+                />
+                <motion.p
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 1, delay: 1 }}
+                  className="mt-3 pl-[0.4em] font-display text-[11px] uppercase tracking-[0.4em] text-[#F5F2EB]/60"
+                >
+                  Since 1999
+                </motion.p>
               </div>
             </motion.div>
           )}

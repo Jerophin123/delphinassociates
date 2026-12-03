@@ -2,254 +2,125 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { motion } from "framer-motion";
-import { Phone, Mail, MapPin } from "lucide-react";
-import { FaInstagram, FaLinkedin } from "react-icons/fa";
-import { FaXTwitter, FaThreads } from "react-icons/fa6";
-import { useHPOE } from "./HPOE";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { useRef } from "react";
+import { ArrowUp, Mail, MapPin, Phone } from "lucide-react";
+import { Socials } from "./Header";
+import { company, navItems, services } from "@/data/site";
 
 export default function Footer() {
-  const { tier, reducedMotion } = useHPOE();
-  const isStatic = tier === "low" || tier === "very-low" || reducedMotion;
-  const currentYear = new Date().getFullYear();
+  const ref = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end end"] });
+  const wordY = useTransform(scrollYProgress, [0, 1], ["60%", "0%"]);
+  const year = new Date().getFullYear();
 
   return (
-    <footer className="relative z-30 bg-primary-dark text-[#B0B0B0]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 md:py-12">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 sm:gap-8">
-          {/* Company Info */}
-          <div className="col-span-1 md:col-span-2" itemScope itemType="https://schema.org/Organization">
-            <meta itemProp="name" content="Delphin Associates" />
-            <div className="mb-3 sm:mb-4">
-              <Image
-                src="/logo.jpg"
-                alt="Delphin Associates - Leading Civil Engineers and Contractors in Chennai, Tamil Nadu - Official Logo"
-                width={200}
-                height={70}
-                className="h-10 sm:h-12 md:h-14 w-auto object-contain shrink-0"
-                style={{ width: "auto" }}
-                unoptimized
-                itemProp="logo"
-              />
-            </div>
-            <p className="mb-3 sm:mb-4 text-sm sm:text-base text-[#B0B0B0]" itemProp="description">
-              You Dream We Build. Building Trust Through Quality Since 1999. Leading civil
-              construction company in Chennai, Tamil Nadu, specializing in
-              residential, industrial, commercial, institutional, and church
-              projects.
+    <footer ref={ref} className="relative overflow-hidden border-t border-gold-500/20 bg-ink-900 text-paper/60" itemScope itemType="https://schema.org/Organization">
+      <meta itemProp="name" content={company.name} />
+      <div className="container-site pt-20 sm:pt-28">
+        <div className="grid gap-14 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <Image src="/logo.jpg" alt="Delphin Associates logo" width={2726} height={1544} className="h-20 w-auto" sizes="160px" itemProp="logo" />
+            <p className="mt-6 max-w-sm text-sm leading-relaxed" itemProp="description">
+              Civil engineers and contractors building homes, factories, campuses and churches across Tamil Nadu since 1999.
             </p>
-            <div className="space-y-1.5 sm:space-y-2">
-              <div className="flex items-start sm:items-center space-x-2" itemProp="address" itemScope itemType="https://schema.org/PostalAddress">
-                <motion.div
-                  whileHover={isStatic ? undefined : { scale: 1.1 }}
-                  transition={{ duration: 0.2 }}
-                  className="flex-shrink-0 mt-0.5 sm:mt-0"
-                >
-                  <MapPin className="w-4 h-4 sm:w-5 sm:h-5" />
-                </motion.div>
-                <span className="text-xs sm:text-sm break-words" itemProp="streetAddress">
-                  No. 261A, 6th Main road, LIC nagar, Madipakkam, Chennai- 600 091.
-                </span>
-              </div>
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <motion.div
-                  whileHover={isStatic ? undefined : { scale: 1.1 }}
-                  transition={{ duration: 0.2 }}
-                  className="flex-shrink-0"
-                >
-                  <Phone className="w-4 h-4 sm:w-5 sm:h-5" />
-                </motion.div>
-                <a
-                  href="tel:+919841243345"
-                  className="hover:text-white transition-colors text-xs sm:text-sm"
-                  itemProp="telephone"
-                >
-                  +91 98412 43345
-                </a>
-                <span className="text-[#B0B0B0]/70">|</span>
-                <a
-                  href="tel:+919940306399"
-                  className="hover:text-white transition-colors text-xs sm:text-sm"
-                  itemProp="telephone"
-                >
-                  +91 99403 06399
-                </a>
-              </div>
-              <div className="flex items-start sm:items-center space-x-2">
-                <motion.div
-                  whileHover={isStatic ? undefined : { scale: 1.1 }}
-                  transition={{ duration: 0.2 }}
-                  className="flex-shrink-0 mt-0.5 sm:mt-0"
-                >
-                  <Mail className="w-4 h-4 sm:w-5 sm:h-5" />
-                </motion.div>
-                <a
-                  href="mailto:delphinassociates@gmail.com"
-                  className="hover:text-white transition-colors text-xs sm:text-sm break-all sm:break-normal"
-                  itemProp="email"
-                >
-                  delphinassociates@gmail.com
-                </a>
-              </div>
-              <div className="flex items-start sm:items-center space-x-2">
-                <motion.div
-                  whileHover={isStatic ? undefined : { scale: 1.1 }}
-                  transition={{ duration: 0.2 }}
-                  className="flex-shrink-0 mt-0.5 sm:mt-0"
-                >
-                  <Mail className="w-4 h-4 sm:w-5 sm:h-5" />
-                </motion.div>
-                <a
-                  href="mailto:nanchilassociates@gmail.com"
-                  className="hover:text-white transition-colors text-xs sm:text-sm break-all sm:break-normal"
-                  itemProp="email"
-                >
-                  nanchilassociates@gmail.com
-                </a>
-              </div>
-            </div>
-            {/* Social Media Links */}
-            <div className="mt-4 sm:mt-6">
-              <h4 className="text-xs sm:text-sm font-semibold text-white mb-2 sm:mb-3">
-                Follow Us
-              </h4>
-              <div className="flex items-center space-x-3 sm:space-x-4">
-                <motion.a
-                  href="https://www.instagram.com/delphinassociatesofficial/"
-                  target="_blank"
-                  rel="noopener noreferrer me"
-                  className="text-[#B0B0B0] hover:text-accent transition-colors"
-                  aria-label="Instagram"
-                  itemProp="sameAs"
-                  whileHover={isStatic ? undefined : { scale: 1.15 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  <FaInstagram className="w-5 h-5 sm:w-6 sm:h-6" />
-                </motion.a>
-                <motion.a
-                  href="https://x.com/delphin75358"
-                  target="_blank"
-                  rel="noopener noreferrer me"
-                  className="text-[#B0B0B0] hover:text-accent transition-colors"
-                  aria-label="X (formerly Twitter)"
-                  itemProp="sameAs"
-                  whileHover={isStatic ? undefined : { scale: 1.15 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  <FaXTwitter className="w-5 h-5 sm:w-6 sm:h-6" />
-                </motion.a>
-                <motion.a
-                  href="https://www.linkedin.com/company/delphin-associates-official/"
-                  target="_blank"
-                  rel="noopener noreferrer me"
-                  className="text-[#B0B0B0] hover:text-accent transition-colors"
-                  aria-label="LinkedIn"
-                  itemProp="sameAs"
-                  whileHover={isStatic ? undefined : { scale: 1.15 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  <FaLinkedin className="w-5 h-5 sm:w-6 sm:h-6" />
-                </motion.a>
-                <motion.a
-                  href="https://www.threads.com/@delphinassociatesofficial"
-                  target="_blank"
-                  rel="noopener noreferrer me"
-                  className="text-[#B0B0B0] hover:text-accent transition-colors"
-                  aria-label="Threads"
-                  itemProp="sameAs"
-                  whileHover={isStatic ? undefined : { scale: 1.15 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  <FaThreads className="w-5 h-5 sm:w-6 sm:h-6" />
-                </motion.a>
-              </div>
+            <div className="mt-8 flex gap-5 text-paper/70">
+              <Socials className="h-5 w-5" />
             </div>
           </div>
 
-          {/* Quick Links */}
-          <div>
-            <h4 className="text-base sm:text-lg font-semibold text-white mb-3 sm:mb-4">
-              Quick Links
-            </h4>
-            <ul className="space-y-1.5 sm:space-y-2">
-              <li>
-                <Link href="/" className="hover:text-white transition-colors text-sm sm:text-base">
-                  Home
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/about"
-                  className="hover:text-white transition-colors text-sm sm:text-base"
-                >
-                  About Us
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/services"
-                  className="hover:text-white transition-colors text-sm sm:text-base"
-                >
-                  Services
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/projects"
-                  className="hover:text-white transition-colors text-sm sm:text-base"
-                >
-                  Projects
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/team"
-                  className="hover:text-white transition-colors text-sm sm:text-base"
-                >
-                  Team
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/contact"
-                  className="hover:text-white transition-colors text-sm sm:text-base"
-                >
-                  Contact
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Banking Info */}
-          <div>
-            <h4 className="text-base sm:text-lg font-semibold text-white mb-3 sm:mb-4">
-              Banking Details
-            </h4>
-            <div className="space-y-2 sm:space-y-3 text-xs sm:text-sm">
-              <div>
-                <p className="font-medium text-white">State Bank of India</p>
-                <p>A/C No. 10054049937</p>
-                <p className="text-[#B0B0B0]">Saidapet Branch</p>
-              </div>
-              <div>
-                <p className="font-medium text-white">ICICI Bank</p>
-                <p>A/C No. 410205000559</p>
-                <p className="text-[#B0B0B0]">Guindy Branch</p>
-              </div>
-              <div>
-                <p className="font-medium text-white">ICICI Bank</p>
-                <p>A/C No. 155405500318</p>
-                <p className="text-[#B0B0B0]">Adambakkam Branch</p>
-              </div>
+          <div className="grid gap-10 sm:grid-cols-3 lg:col-span-8">
+            <div>
+              <h4 className="mb-6 font-display text-sm font-semibold uppercase tracking-[0.25em] text-gold-400">Company</h4>
+              <ul className="space-y-3 text-sm">
+                {navItems.map((n) => (
+                  <li key={n.href}>
+                    <Link href={n.href} className="transition-colors hover:text-paper">{n.name}</Link>
+                  </li>
+                ))}
+                <li>
+                  <a href={company.loginUrl} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-paper">Client Login</a>
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h4 className="mb-6 font-display text-sm font-semibold uppercase tracking-[0.25em] text-gold-400">Services</h4>
+              <ul className="space-y-3 text-sm">
+                {services.map((s) => (
+                  <li key={s.slug}>
+                    <Link href={`/services#${s.slug}`} className="transition-colors hover:text-paper">{s.title}</Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h4 className="mb-6 font-display text-sm font-semibold uppercase tracking-[0.25em] text-gold-400">Head Office</h4>
+              <ul className="space-y-4 text-sm">
+                <li className="flex gap-3" itemProp="address" itemScope itemType="https://schema.org/PostalAddress">
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-gold-500" aria-hidden />
+                  <span itemProp="streetAddress">{company.address}</span>
+                </li>
+                {company.phones.map((p) => (
+                  <li key={p.href}>
+                    <a href={p.href} className="flex gap-3 transition-colors hover:text-paper" itemProp="telephone">
+                      <Phone className="h-4 w-4 shrink-0 text-gold-500" aria-hidden /> {p.label}
+                    </a>
+                  </li>
+                ))}
+                {company.emails.map((e) => (
+                  <li key={e}>
+                    <a href={`mailto:${e}`} className="flex gap-3 break-all transition-colors hover:text-paper" itemProp="email">
+                      <Mail className="h-4 w-4 shrink-0 text-gold-500" aria-hidden /> {e}
+                    </a>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </div>
 
-        <div className="border-t border-primary mt-6 sm:mt-8 pt-6 sm:pt-8 text-center text-xs sm:text-sm text-[#B0B0B0]/70 px-2">
-          <p>
-            © {currentYear} Delphin Associates. All rights reserved. | You Dream We Build - Building
-            Trust Through Quality Since 1999
+        {/* Banking details */}
+        <div className="mt-16 grid gap-6 border-t border-paper/10 pt-10 sm:grid-cols-3">
+          {company.banks.map((b) => (
+            <div key={b.account} className="text-xs">
+              <p className="font-display text-sm font-semibold uppercase tracking-[0.15em] text-paper">{b.bank}</p>
+              <p className="mt-1 tabular-nums">A/C No. {b.account}</p>
+              <p>{b.branch}</p>
+            </div>
+          ))}
+        </div>
+
+      </div>
+
+      {/* Giant wordmark, fused into the footer: it rises out of a gold glow and
+          its top dissolves into the footer ground instead of sitting as a block. */}
+      <div className="pointer-events-none relative -mt-6 select-none overflow-hidden pb-6 pt-16 sm:-mt-10 sm:pb-10" aria-hidden>
+        <div className="absolute inset-x-0 bottom-0 h-full bg-[radial-gradient(ellipse_60%_70%_at_50%_100%,rgba(201,162,74,0.18),transparent_70%)]" />
+        <motion.div
+          style={{ y: wordY }}
+          className="relative flex flex-col items-center text-center [mask-image:linear-gradient(to_bottom,transparent_0%,black_42%)] [-webkit-mask-image:linear-gradient(to_bottom,transparent_0%,black_42%)]"
+        >
+          <p className="text-gold-metal pl-[0.2em] font-logo text-[11.5vw] font-bold uppercase leading-[0.9] tracking-[0.2em]">Delphin</p>
+          {/* padding-left offsets the trailing letter-spacing so the word sits truly centred */}
+          <p className="text-gold-metal mt-[1.2vw] pl-[0.3em] font-logo text-[4.4vw] font-bold uppercase leading-none tracking-[0.3em]">
+            Associates
           </p>
+        </motion.div>
+      </div>
+
+      <div className="container-site">
+        <div className="relative z-10 flex flex-col items-start justify-between gap-6 border-t border-gold-500/20 py-8 text-xs sm:flex-row sm:items-center">
+          <p>© {year} Delphin Associates. All rights reserved. You Dream. We Build. Since 1999.</p>
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            className="group flex items-center gap-3 font-display text-sm font-semibold uppercase tracking-[0.2em] text-paper"
+          >
+            Back to top
+            <span className="flex h-10 w-10 items-center justify-center border border-gold-500/40 text-gold-400 transition-colors group-hover:bg-gold-500 group-hover:text-ink">
+              <ArrowUp className="h-4 w-4" aria-hidden />
+            </span>
+          </button>
         </div>
       </div>
     </footer>

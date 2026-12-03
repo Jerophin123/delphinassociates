@@ -3,13 +3,8 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Send, CheckCircle, AlertCircle } from "lucide-react";
-import { useHPOE } from "../HPOE";
-import SpotlightCard from "../ui/SpotlightCard";
 
 export default function ContactForm() {
-  const { tier, reducedMotion } = useHPOE();
-  const isHigh = tier === 'high' && !reducedMotion;
-  
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -75,212 +70,95 @@ export default function ContactForm() {
     });
   };
 
+  const field =
+    "peer w-full border-0 border-b border-ink/20 bg-transparent px-0 pb-3 pt-6 text-base text-ink outline-none transition-colors focus:border-gold-600 focus:ring-0";
+  const label =
+    "pointer-events-none absolute left-0 top-6 origin-left font-display text-sm font-semibold uppercase tracking-[0.18em] text-ink/50 transition-all duration-300 peer-focus:-translate-y-6 peer-focus:scale-90 peer-focus:text-gold-700 peer-[:not(:placeholder-shown)]:-translate-y-6 peer-[:not(:placeholder-shown)]:scale-90";
+
   return (
-    <motion.div
-      initial={{ opacity: 0, x: -30 }}
-      whileInView={{ opacity: 1, x: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.6 }}
-      className="h-full"
-    >
-      <SpotlightCard
-        className={`h-full flex flex-col rounded-3xl border p-5 sm:p-8 md:p-10 will-change-transform ${
-          isHigh
-            ? 'liquid-glass-card-light !border-black/5 premium-border-glow'
-            : tier === 'mid'
-            ? 'mid-glass-card-light !border-black/5'
-            : 'bg-white border-black/10'
-        } ${tier === 'very-low' || tier === 'low' ? '' : 'shadow-[0_8px_24px_-4px_rgba(0,0,0,0.08)] hover:shadow-[0_24px_48px_-12px_rgba(0,0,0,0.14)] transition-all duration-500'}`}
-      >
-        <div className="mb-3 sm:mb-6 relative z-10">
-          <div className="flex items-center gap-3 mb-4">
-            <span className="font-display font-bold text-[11px] sm:text-xs text-accent-dark/70 tracking-[0.25em] uppercase">F-01</span>
-            <span className="h-[2px] w-10 bg-accent"></span>
-            <span className="text-accent-dark text-xs sm:text-sm font-bold tracking-[0.2em] uppercase">
-              Send Your Requirement
-            </span>
+    <div className="h-full">
+      <h2 className="font-display text-4xl font-bold uppercase leading-[0.95] tracking-tight text-ink sm:text-5xl">
+        Tell us about <span className="text-gold-600">your project.</span>
+      </h2>
+      <p className="mt-4 text-ink/60">We typically respond within 24 hours.</p>
+
+      <AnimatePresence mode="wait">
+        {error && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            className="mt-6 flex items-center gap-2 overflow-hidden border-l-2 border-red-600 bg-red-50 p-4 text-sm text-red-700"
+          >
+            <AlertCircle className="h-5 w-5 shrink-0" />
+            {error}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {isSubmitted ? (
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mt-10 border border-ink/15 p-10 text-center">
+          <CheckCircle className="mx-auto h-14 w-14 text-gold-600" />
+          <p className="mt-4 font-display text-2xl font-bold uppercase">Thank you!</p>
+          <p className="mt-2 text-ink/60">We&apos;ll get back to you as soon as possible.</p>
+        </motion.div>
+      ) : (
+        <form onSubmit={handleSubmit} className="mt-8 space-y-8">
+          <div className="grid gap-8 sm:grid-cols-2">
+            <div className="relative">
+              <input type="text" id="name" name="name" required autoComplete="name" placeholder=" " value={formData.name} onChange={handleChange} className={field} />
+              <label htmlFor="name" className={label}>Full name *</label>
+            </div>
+            <div className="relative">
+              <input type="email" id="email" name="email" required autoComplete="email" placeholder=" " value={formData.email} onChange={handleChange} className={field} />
+              <label htmlFor="email" className={label}>Email *</label>
+            </div>
+            <div className="relative">
+              <input type="tel" id="phone" name="phone" required autoComplete="tel" inputMode="tel" placeholder=" " value={formData.phone} onChange={handleChange} className={field} />
+              <label htmlFor="phone" className={label}>Phone *</label>
+            </div>
+            <div className="relative">
+              <label htmlFor="subject" className="sr-only">Project type</label>
+              <select
+                id="subject"
+                name="subject"
+                required
+                value={formData.subject}
+                onChange={handleChange}
+                className={`${field} appearance-none ${formData.subject ? "" : "font-display text-sm font-semibold uppercase tracking-[0.18em] text-ink/50"}`}
+              >
+                <option value="">Project type *</option>
+                <option value="residential">Residential Construction</option>
+                <option value="industrial">Industrial &amp; Commercial</option>
+                <option value="institutional">Institutional Buildings</option>
+                <option value="church">Church Buildings</option>
+                <option value="consultancy">Consultancy Services</option>
+                <option value="other">Other Inquiry</option>
+              </select>
+              <span className="pointer-events-none absolute bottom-3 right-0 text-ink/40" aria-hidden>▾</span>
+            </div>
           </div>
-          <h2 className="text-lg sm:text-2xl font-bold text-primary-dark font-display">
-            Send Us a Message
-          </h2>
-          <p className="mt-2 text-[13px] sm:text-base text-gray-600 font-light">
-            We typically respond within 24 hours.
-          </p>
-        </div>
+          <div className="relative">
+            <textarea id="message" name="message" required rows={5} placeholder=" " value={formData.message} onChange={handleChange} className={`${field} resize-none`} />
+            <label htmlFor="message" className={label}>Plot size, location, what you want to build *</label>
+          </div>
 
-        <AnimatePresence mode="wait">
-          {error && (
-            <motion.div 
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              className="mb-3 sm:mb-4 p-3 sm:p-4 bg-red-50 border border-red-200 rounded-2xl flex items-center space-x-2 text-red-700 overflow-hidden"
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-xs text-ink/50">By submitting, you agree that we may contact you regarding your inquiry.</p>
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="group relative inline-flex h-14 items-center justify-center gap-3 overflow-hidden bg-ink pl-7 pr-2.5 font-display text-sm font-semibold uppercase tracking-[0.18em] text-paper disabled:opacity-60"
             >
-              <AlertCircle className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" />
-              <span className="text-xs sm:text-sm">{error}</span>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        <div className="relative z-10 flex flex-col flex-1">
-          {isSubmitted ? (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className="text-center py-8 sm:py-10 md:py-12"
-            >
-              <div className="relative inline-block mb-3 sm:mb-4">
-                {isHigh && (
-                  <div className="absolute inset-0 rounded-full bg-green-100 animate-[pulse-ring_3s_ease-in-out_infinite] pointer-events-none" />
-                )}
-                <CheckCircle className="w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 text-green-500 relative z-10" />
-              </div>
-              <p className="text-base sm:text-lg font-semibold text-gray-700">
-                Thank you for your message!
-              </p>
-              <p className="text-sm sm:text-base text-gray-600 font-light">
-                We&apos;ll get back to you as soon as possible.
-              </p>
-            </motion.div>
-          ) : (
-            <>
-              <form onSubmit={handleSubmit} className="flex flex-col flex-1 space-y-3 sm:space-y-5 md:space-y-6">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-5 shrink-0">
-                  <div>
-                    <label htmlFor="name" className="block text-xs sm:text-sm font-medium text-gray-700 mb-1 sm:mb-2">
-                      Full Name *
-                    </label>
-                    <input
-                      type="text"
-                      id="name"
-                      name="name"
-                      required
-                      autoComplete="name"
-                      value={formData.name}
-                      onChange={handleChange}
-                      className="w-full px-3 sm:px-4 py-2.5 sm:py-3 text-[13px] sm:text-sm border border-gray-200/80 bg-[#fdfbf4]/50 rounded-xl focus:bg-[#fdfbf4] focus:ring-2 focus:ring-accent/50 focus:border-accent hover:border-gray-300 transition-all duration-300 disabled:bg-gray-100 disabled:cursor-not-allowed font-light"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="email" className="block text-xs sm:text-sm font-medium text-gray-700 mb-1 sm:mb-2">
-                      Email Address *
-                    </label>
-                    <input
-                      type="email"
-                      id="email"
-                      name="email"
-                      required
-                      autoComplete="email"
-                      value={formData.email}
-                      onChange={handleChange}
-                      className="w-full px-3 sm:px-4 py-2.5 sm:py-3 text-[13px] sm:text-sm border border-gray-200/80 bg-[#fdfbf4]/50 rounded-xl focus:bg-[#fdfbf4] focus:ring-2 focus:ring-accent/50 focus:border-accent hover:border-gray-300 transition-all duration-300 disabled:bg-gray-100 disabled:cursor-not-allowed font-light"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-5 shrink-0">
-                  <div>
-                    <label htmlFor="phone" className="block text-xs sm:text-sm font-medium text-gray-700 mb-1 sm:mb-2">
-                      Phone Number *
-                    </label>
-                    <input
-                      type="tel"
-                      id="phone"
-                      name="phone"
-                      required
-                      autoComplete="tel"
-                      inputMode="tel"
-                      value={formData.phone}
-                      onChange={handleChange}
-                      className="w-full px-3 sm:px-4 py-2.5 sm:py-3 text-[13px] sm:text-sm border border-gray-200/80 bg-[#fdfbf4]/50 rounded-xl focus:bg-[#fdfbf4] focus:ring-2 focus:ring-accent/50 focus:border-accent hover:border-gray-300 transition-all duration-300 disabled:bg-gray-100 disabled:cursor-not-allowed font-light"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="subject" className="block text-xs sm:text-sm font-medium text-gray-700 mb-1 sm:mb-2">
-                      Subject *
-                    </label>
-                    <div className="relative">
-                      <select
-                        id="subject"
-                        name="subject"
-                        required
-                        value={formData.subject}
-                        onChange={handleChange}
-                        className="w-full px-3 sm:px-4 py-2.5 sm:py-3 text-[13px] sm:text-sm border border-gray-200/80 bg-[#fdfbf4]/50 rounded-xl focus:bg-[#fdfbf4] focus:ring-2 focus:ring-accent/50 focus:border-accent hover:border-gray-300 transition-all duration-300 disabled:bg-gray-100 disabled:cursor-not-allowed appearance-none font-light"
-                      >
-                        <option value="">Select a subject</option>
-                        <option value="residential">Residential Construction</option>
-                        <option value="industrial">Industrial & Commercial</option>
-                        <option value="institutional">Institutional Buildings</option>
-                        <option value="church">Church Buildings</option>
-                        <option value="consultancy">Consultancy Services</option>
-                        <option value="other">Other Inquiry</option>
-                      </select>
-                      <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                        </svg>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex flex-col flex-1">
-                  <label htmlFor="message" className="block shrink-0 text-xs sm:text-sm font-medium text-gray-700 mb-1 sm:mb-2">
-                    Message *
-                  </label>
-                  <textarea
-                    id="message"
-                    name="message"
-                    required
-                    rows={6}
-                    autoComplete="off"
-                    value={formData.message}
-                    onChange={handleChange}
-                    className="flex-1 min-h-[140px] w-full px-3 sm:px-4 py-2.5 sm:py-3 text-[13px] sm:text-sm border border-gray-200/80 bg-[#fdfbf4]/50 rounded-xl focus:bg-[#fdfbf4] focus:ring-2 focus:ring-accent/50 focus:border-accent hover:border-gray-300 transition-all duration-300 disabled:bg-gray-100 disabled:cursor-not-allowed resize-none font-light"
-                  />
-                </div>
-
-                {/* Engineer's-stamp submit - tier materials: high glass, mid gradient+glow, low flat */}
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className={`shrink-0 w-full mt-2 group rounded-2xl border p-[2px] border-accent/70 disabled:opacity-60 disabled:cursor-not-allowed ${
-                    tier === 'very-low' || tier === 'low' || reducedMotion
-                      ? ''
-                      : 'transition-all duration-300 hover:-translate-y-0.5 disabled:hover:translate-y-0'
-                  }`}
-                >
-                  <span
-                    className={`flex items-center justify-center gap-3 w-full rounded-[14px] border px-6 py-3.5 sm:py-4 text-xs sm:text-sm font-bold uppercase tracking-[0.2em] ${
-                      isHigh
-                        ? 'liquid-glass-chip backdrop-blur-md bg-accent/25 border-accent-dark/40 text-accent-dark shadow-[inset_0_1px_1px_rgba(255,255,255,0.5)] group-hover:bg-accent/40 transition-colors duration-300'
-                        : tier === 'mid' && !reducedMotion
-                        ? 'bg-gradient-to-br from-[#F0D264] via-accent to-[#B8942C] text-black border-accent/40 shadow-[0_0_16px_rgba(212,175,55,0.5)] group-hover:shadow-[0_0_24px_rgba(212,175,55,0.75)] transition-shadow duration-300'
-                        : 'bg-accent text-black border-black/10'
-                    }`}
-                  >
-                    <span>{isSubmitting ? "Submitting..." : "Send Message"}</span>
-                    {!isSubmitting && (
-                      <motion.span
-                        animate={isHigh ? { x: [0, 3, 0] } : undefined}
-                        transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
-                        aria-hidden
-                      >
-                        <Send className="w-4 h-4 sm:w-5 sm:h-5" />
-                      </motion.span>
-                    )}
-                  </span>
-                </button>
-              </form>
-
-              <p className="shrink-0 mt-4 text-[11px] sm:text-xs text-gray-500 font-light">
-                By submitting, you agree that we may contact you regarding your inquiry.
-              </p>
-            </>
-          )}
-        </div>
-      </SpotlightCard>
-    </motion.div>
+              <span className="absolute inset-0 translate-y-full bg-gold-metal transition-transform duration-500 ease-expo group-hover:translate-y-0" aria-hidden />
+              <span className="relative transition-colors duration-500 group-hover:text-ink">{isSubmitting ? "Sending..." : "Send enquiry"}</span>
+              <span className="relative flex h-9 w-9 items-center justify-center bg-gold-500 text-ink transition-colors duration-500 group-hover:bg-ink group-hover:text-gold-300">
+                <Send className="h-4 w-4" aria-hidden />
+              </span>
+            </button>
+          </div>
+        </form>
+      )}
+    </div>
   );
 }

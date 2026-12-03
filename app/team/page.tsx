@@ -1,7 +1,8 @@
 import { Metadata } from "next";
+import PageHero from "@/components/site/PageHero";
 import ManagementTeam from "@/components/about/ManagementTeam";
 import TechnicalTeam from "@/components/about/TechnicalTeam";
-import TeamHero from "@/components/team/TeamHero";
+import CTABanner from "@/components/site/CTABanner";
 
 export const metadata: Metadata = {
   title: "Our Team",
@@ -22,27 +23,25 @@ export const metadata: Metadata = {
     description:
       "Meet our experienced management and technical team of engineers dedicated to delivering quality construction projects in Chennai, Tamil Nadu.",
     url: "/team",
-    images: [
-      {
-        url: "/logo.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Delphin Associates Team",
-      },
-    ],
+    images: [{ url: "/logo.jpg", width: 1200, height: 630, alt: "Delphin Associates Team" }],
   },
-  alternates: {
-    canonical: "/team",
-  },
+  alternates: { canonical: "/team" },
 };
 
 export default function TeamPage() {
   return (
-    <div className="pt-20 bg-[#fdfbf4] text-primary-dark min-h-[100dvh] relative z-10">
-      <TeamHero />
+    <>
+      <PageHero
+        crumb="Team"
+        eyebrow="Engineers · Managers · Builders"
+        title="The team"
+        accent="behind the build."
+        description="Experienced leadership and a technical team of civil engineers who plan, supervise and stand behind every project we deliver."
+        image="/hero_background.jpg"
+      />
       <ManagementTeam />
       <TechnicalTeam />
-    </div>
+      <CTABanner title="Work with" accent="our engineers." />
+    </>
   );
 }
-

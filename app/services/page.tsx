@@ -1,8 +1,9 @@
 import { Metadata } from "next";
+import PageHero from "@/components/site/PageHero";
 import ServicesList from "@/components/services/ServicesList";
-import ServicesHero from "@/components/services/ServicesHero";
-import ServicesCTA from "@/components/services/ServicesCTA";
-import Link from "next/link";
+import ProcessTimeline from "@/components/services/ProcessTimeline";
+import OrganizationStrengths from "@/components/about/OrganizationStrengths";
+import CTABanner from "@/components/site/CTABanner";
 
 export const metadata: Metadata = {
   title: "Our Services",
@@ -25,26 +26,26 @@ export const metadata: Metadata = {
     description:
       "Comprehensive construction and consultancy services including residential, industrial, commercial, institutional, and church projects. Expert services in Chennai, Tamil Nadu.",
     url: "/services",
-    images: [
-      {
-        url: "/logo.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Delphin Associates Services",
-      },
-    ],
+    images: [{ url: "/logo.jpg", width: 1200, height: 630, alt: "Delphin Associates Services" }],
   },
-  alternates: {
-    canonical: "/services",
-  },
+  alternates: { canonical: "/services" },
 };
 
 export default function ServicesPage() {
   return (
-    <div className="pt-20 bg-[#fdfbf4] text-primary-dark relative z-10">
-      <ServicesHero />
+    <>
+      <PageHero
+        crumb="Services"
+        eyebrow="Design · Build · Consult"
+        title="Everything"
+        accent="we build."
+        description="Residential, industrial, institutional and church construction, plus consultancy and full turnkey delivery under one accountable team."
+        image="/projects/infrastructure-drainage.jpg"
+      />
       <ServicesList />
-      <ServicesCTA />
-    </div>
+      <ProcessTimeline />
+      <OrganizationStrengths />
+      <CTABanner />
+    </>
   );
 }
