@@ -43,8 +43,8 @@ export async function POST(request: Request) {
     // Setup the logo attachment (embeds image directly in the email payload)
     const attachments = [
       {
-        filename: 'logo.jpg',
-        path: path.join(process.cwd(), 'public', 'logo.jpg'),
+        filename: 'logo.png',
+        path: path.join(process.cwd(), 'public', 'logo-del-email.png'),
         cid: 'companylogo', // same cid value as in the html img src
       }
     ];

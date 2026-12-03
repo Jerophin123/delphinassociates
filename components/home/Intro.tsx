@@ -5,7 +5,7 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
 import Eyebrow from "../site/Eyebrow";
 import SplitHeading from "../site/SplitHeading";
-import Reveal, { ImageReveal } from "../site/Reveal";
+import Reveal, { ImageReveal, WipeImage } from "../site/Reveal";
 import { TextLink } from "../site/Button";
 import { Roof } from "../site/Marquee";
 
@@ -55,7 +55,9 @@ export default function Intro() {
 
           <div className="relative lg:col-span-4">
             <motion.div style={{ y: ySmall }} className="relative aspect-[3/4] w-full overflow-hidden lg:-ml-24 lg:mt-24 lg:w-[calc(100%+6rem)]">
-              <Image src="/projects/residential-flats.jpg" alt="Residential flats built by Delphin Associates" fill sizes="(min-width:1024px) 33vw, 100vw" className="object-cover" />
+              <WipeImage className="absolute inset-0" delay={0.25}>
+                <Image src="/projects/residential-flats.jpg" alt="Residential flats built by Delphin Associates" fill sizes="(min-width:1024px) 33vw, 100vw" className="object-cover" />
+              </WipeImage>
               <div className="absolute inset-0 ring-8 ring-inset ring-paper" aria-hidden />
             </motion.div>
           </div>

@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { motion, useScroll, useTransform } from "framer-motion";
+import { WipeImage } from "./Reveal";
 import { useRef } from "react";
 import { Phone } from "lucide-react";
 import Button from "./Button";
@@ -25,7 +26,9 @@ export default function CTABanner({
   return (
     <section ref={ref} className="relative overflow-hidden bg-ink py-28 sm:py-40 grain">
       <motion.div style={{ y }} className="absolute -inset-y-[15%] inset-x-0">
-        <Image src="/hero_background.jpg" alt="" fill sizes="100vw" className="object-cover opacity-40" />
+        <WipeImage className="absolute inset-0">
+          <Image src="/hero_background.jpg" alt="" fill sizes="100vw" className="object-cover opacity-40" />
+        </WipeImage>
       </motion.div>
       <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/85 to-ink/30" aria-hidden />
 

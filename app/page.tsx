@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     absolute: "Delphin Associates | Civil Engineers & Contractors | Chennai, Tamil Nadu",
   },
   description:
-    "Delphin Associates - You Dream We Build. Leading civil construction company in Chennai, Tamil Nadu since 1999. Specializing in residential, industrial, commercial, institutional, and church construction projects. Expert building consultancy and construction services.",
+    "Delphin Associates - We Create Comfort. Leading civil construction company in Chennai, Tamil Nadu since 1999. Specializing in residential, industrial, commercial, institutional, and church construction projects. Expert building consultancy and construction services.",
   keywords: [
     "construction company Chennai",
     "civil construction Tamil Nadu",
@@ -36,9 +36,9 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Delphin Associates | Civil Engineers & Contractors | Chennai, Tamil Nadu",
     description:
-      "You Dream We Build. Building Trust Through Quality Since 1999. Leading civil construction company in Chennai, Tamil Nadu, specializing in residential, industrial, commercial, institutional, and church projects.",
+      "We Create Comfort. Building Trust Through Quality Since 1999. Leading civil construction company in Chennai, Tamil Nadu, specializing in residential, industrial, commercial, institutional, and church projects.",
     url: "/",
-    images: [{ url: "/logo.jpg", width: 1200, height: 630, alt: "Delphin Associates - Civil Engineers & Contractors" }],
+    images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: "Delphin Associates - Civil Engineers & Contractors" }],
   },
   alternates: { canonical: "/" },
 };

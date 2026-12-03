@@ -13,8 +13,8 @@ const chatbotKnowledge = [
     answer: "DARWIN_RHOLLAND"
   },
   {
-    keywords: ["godwin", "planning engineer"],
-    answer: "GODWIN"
+    keywords: ["mohan", "planning engineer"],
+    answer: "MOHAN"
   }
 ];
 
@@ -65,7 +65,7 @@ const tests = [
   { q: "Tell me about your team", expected: "TEAM_GENERAL" },
   { q: "Who is Sundar Singh?", expected: "SUNDAR_SINGH" },
   { q: "Tell me about Darwin Rholland", expected: "DARWIN_RHOLLAND" },
-  { q: "Is Godwin an engineer?", expected: "GODWIN" },
+  { q: "Is A.K.Mohan an engineer?", expected: "MOHAN" },
   { q: "technical division head", expected: "DARWIN_RHOLLAND" },
   { q: "someone not in the team", expected: "FALLBACK" }
 ];

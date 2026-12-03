@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, MapPin } from "lucide-react";
 import projectsData from "@/data/projects.json";
 import Button from "../site/Button";
+import { WipeImage } from "../site/Reveal";
 
 type Project = { id: number; title: string; category: string; location: string; year?: string; image?: string };
 const FEATURED = [1, 5, 10, 14, 8, 12, 18, 15];
@@ -43,9 +44,10 @@ export default function ProjectsShowcase() {
       ref={sectionRef}
       id="featured-projects"
       className="relative bg-paper text-ink"
-      style={{ height: `calc(100svh + ${distance}px)` }}
+      style={{ height: `calc(100lvh + ${distance}px)` }}
     >
-      <div className="sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden">
+      <div className="edge-free sticky top-0 h-[100lvh] overflow-hidden">
+        <div className="edge-free-inner flex flex-col justify-center">
         <motion.div ref={trackRef} style={{ x }} className="flex w-max items-center gap-6 pl-5 pr-[10vw] sm:gap-10 sm:pl-8 lg:pl-12">
           {/* Intro panel */}
           <div className="flex w-[80vw] shrink-0 flex-col justify-center sm:w-[44vw] lg:w-[34vw]">
@@ -74,13 +76,15 @@ export default function ProjectsShowcase() {
                 i % 2 === 0 ? "h-[62svh] w-[78vw] sm:w-[48vw] lg:w-[36vw]" : "h-[52svh] w-[70vw] sm:w-[40vw] lg:w-[28vw]"
               }`}
             >
-              <Image
-                src={p.image!}
-                alt={`${p.title}, ${p.location}`}
-                fill
-                sizes="(min-width:1024px) 36vw, 80vw"
-                className="object-cover transition-transform duration-1000 ease-expo group-hover:scale-110"
-              />
+              <WipeImage className="absolute inset-0" from="left">
+                <Image
+                  src={p.image!}
+                  alt={`${p.title}, ${p.location}`}
+                  fill
+                  sizes="(min-width:1024px) 36vw, 80vw"
+                  className="object-cover transition-transform duration-1000 ease-expo group-hover:scale-110"
+                />
+              </WipeImage>
               <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/20 to-transparent opacity-90 transition-opacity duration-500 group-hover:opacity-100" />
               <div className="absolute left-5 top-5 flex items-center gap-3 sm:left-6 sm:top-6">
                 <span className="bg-gold-500 px-3 py-1 font-display text-xs font-semibold uppercase tracking-[0.2em] text-ink">{p.category}</span>
@@ -122,10 +126,11 @@ export default function ProjectsShowcase() {
         </motion.div>
 
         {/* Progress */}
-        <div className="container-site absolute inset-x-0 bottom-8">
+        <div className="container-site absolute inset-x-0 bottom-[calc(2rem+env(safe-area-inset-bottom))]">
           <div className="h-[2px] w-full bg-ink/10">
             <motion.div style={{ scaleX: bar }} className="h-full origin-left bg-gold-600" />
           </div>
+        </div>
         </div>
       </div>
     </section>

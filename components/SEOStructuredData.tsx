@@ -1,4 +1,3 @@
-import Script from "next/script";
 
 interface StructuredDataProps {
   type?: "Organization" | "LocalBusiness" | "WebSite";
@@ -71,9 +70,9 @@ export default function SEOStructuredData({ type = "LocalBusiness" }: Structured
     "@type": "Organization",
     name: "Delphin Associates",
     url: baseUrl,
-    logo: `${baseUrl}/logo.jpg`,
+    logo: `${baseUrl}/logo-del.png`,
     description:
-      "Delphin Associates - You Dream We Build. Building Trust Through Quality Since 1999. Leading civil construction company in Chennai, Tamil Nadu.",
+      "Delphin Associates - We Create Comfort. Building Trust Through Quality Since 1999. Leading civil construction company in Chennai, Tamil Nadu.",
     foundingDate: "1999",
     contactPoint: {
       "@type": "ContactPoint",
@@ -91,7 +90,7 @@ export default function SEOStructuredData({ type = "LocalBusiness" }: Structured
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
     name: "Delphin Associates",
-    image: `${baseUrl}/logo.jpg`,
+    image: `${baseUrl}/logo-del.png`,
     "@id": baseUrl,
     url: baseUrl,
     telephone: "+91-98412-43345",
@@ -119,7 +118,7 @@ export default function SEOStructuredData({ type = "LocalBusiness" }: Structured
       },
     ],
     description:
-      "Delphin Associates - You Dream We Build. Building Trust Through Quality Since 1999. Leading civil construction company in Chennai, Tamil Nadu, specializing in residential, industrial, commercial, institutional, and church projects.",
+      "Delphin Associates - We Create Comfort. Building Trust Through Quality Since 1999. Leading civil construction company in Chennai, Tamil Nadu, specializing in residential, industrial, commercial, institutional, and church projects.",
     areaServed: {
       "@type": "City",
       name: "Chennai",
@@ -193,7 +192,7 @@ export default function SEOStructuredData({ type = "LocalBusiness" }: Structured
     inLanguage: "en-IN",
     publisher: { "@id": baseUrl },
     description:
-      "Delphin Associates - You Dream We Build. Building Trust Through Quality Since 1999. Leading civil construction company in Chennai, Tamil Nadu.",
+      "Delphin Associates - We Create Comfort. Building Trust Through Quality Since 1999. Leading civil construction company in Chennai, Tamil Nadu.",
   };
 
   // Determine schema based on type - using Record<string, any> or arrays to allow different schema structures
@@ -265,7 +264,7 @@ export default function SEOStructuredData({ type = "LocalBusiness" }: Structured
   }
 
   return (
-    <Script
+    <script
       id={`structured-data-${type.toLowerCase()}`}
       type="application/ld+json"
       dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}

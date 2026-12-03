@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
+import { WipeImage } from "../site/Reveal";
 import { ArrowUpRight, MapPin, Search, X } from "lucide-react";
 import projectsData from "@/data/projects.json";
 
@@ -131,13 +132,15 @@ export default function ProjectGallery() {
                 <Link href={`/projects/${p.id}`} className="group block" aria-label={`${p.title} - view project`}>
                   <div className="relative aspect-[4/5] overflow-hidden bg-ink">
                     {p.image && (
-                      <Image
-                        src={p.image}
-                        alt={`${p.title} - ${p.category} construction project by Delphin Associates in ${p.location}`}
-                        fill
-                        sizes="(min-width:1024px) 33vw, (min-width:768px) 50vw, 100vw"
-                        className="object-cover transition-transform duration-1000 ease-expo group-hover:scale-110"
-                      />
+                      <WipeImage className="absolute inset-0" delay={(i % 3) * 0.1}>
+                        <Image
+                          src={p.image}
+                          alt={`${p.title} - ${p.category} construction project by Delphin Associates in ${p.location}`}
+                          fill
+                          sizes="(min-width:1024px) 33vw, (min-width:768px) 50vw, 100vw"
+                          className="object-cover transition-transform duration-1000 ease-expo group-hover:scale-110"
+                        />
+                      </WipeImage>
                     )}
                     <div className="absolute inset-0 bg-ink/0 transition-colors duration-500 group-hover:bg-ink/40" />
                     <span className="absolute left-0 top-0 bg-paper px-3 py-1.5 font-display text-xs font-semibold uppercase tracking-[0.2em] text-ink">{p.category}</span>

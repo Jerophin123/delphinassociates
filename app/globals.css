@@ -4,19 +4,22 @@
 
 /* ==========================================================================
    Delphin Associates — design tokens
-   Black plate + brushed gold, taken from the logo.
+   Navy-black plate, polished gold and steel blue, sampled from the DEL badge.
    ========================================================================== */
 :root {
-  --background: #0B0B0B;
+  --background: #05090E;
   --foreground: #F5F2EB;
-  --gold: #C9A24A;
-  --gold-light: #E3C474;
-  --gold-deep: #8A6A22;
-  --gold-metal: linear-gradient(115deg, #7A5C1C 0%, #B8903A 18%, #E9CF85 38%, #FFF1C2 50%, #E2C277 62%, #B08A35 82%, #7A5C1C 100%);
+  --gold: #E7AE30;
+  --gold-light: #F7CD4C;
+  --gold-deep: #9A5A06;
+  --gold-metal: linear-gradient(115deg, #7A3F02 0%, #B8740F 16%, #F7CD4C 36%, #FDF29C 50%, #F2C043 62%, #CF8D1C 82%, #7A3F02 100%);
+  --steel: #1F4E76;
+  --steel-light: #6592B5;
   --paper: #F5F2EB;
 }
 
 html {
+  position: relative; /* framer-motion useScroll measures offsets against this */
   background: var(--background);
   -webkit-text-size-adjust: 100%;
 }
@@ -32,13 +35,13 @@ body {
   overflow-x: clip;
 }
 
-::selection { background: var(--gold); color: #0B0B0B; }
+::selection { background: var(--gold); color: #05090E; }
 
 /* Thin, on-brand scrollbar instead of hiding it entirely */
-html { scrollbar-width: thin; scrollbar-color: #8A6A22 #0B0B0B; }
+html { scrollbar-width: thin; scrollbar-color: #9A5A06 #05090E; }
 ::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-track { background: #0B0B0B; }
-::-webkit-scrollbar-thumb { background: linear-gradient(#C9A24A, #8A6A22); border-radius: 8px; }
+::-webkit-scrollbar-track { background: #05090E; }
+::-webkit-scrollbar-thumb { background: linear-gradient(#E7AE30, #9A5A06); border-radius: 8px; }
 
 @layer base {
   h1, h2, h3, h4 {
@@ -66,7 +69,7 @@ html { scrollbar-width: thin; scrollbar-color: #8A6A22 #0B0B0B; }
 
   .text-stroke-gold { -webkit-text-stroke: 1.5px var(--gold); color: transparent; }
   .text-stroke-light { -webkit-text-stroke: 1px rgba(245, 242, 235, 0.35); color: transparent; }
-  .text-stroke-dark { -webkit-text-stroke: 1px rgba(11, 11, 11, 0.25); color: transparent; }
+  .text-stroke-dark { -webkit-text-stroke: 1px rgba(5,9,14, 0.25); color: transparent; }
 
   .eyebrow {
     @apply inline-flex items-center gap-3 font-display text-[13px] sm:text-sm font-semibold uppercase tracking-label;
@@ -98,17 +101,90 @@ html { scrollbar-width: thin; scrollbar-color: #8A6A22 #0B0B0B; }
 .animate-marquee-left { animation: marquee-left 40s linear infinite; }
 .animate-scroll-cue { animation: scroll-cue 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
 
+/* iOS 26 Safari: keep the status bar / toolbar see-through.
+   Safari paints its bar solid when a position:fixed/sticky element ≥80% wide sits at the
+   top/bottom edge (it reads only that element, not its children). On iOS the fixed header
+   and the pinned scroll stages become zero-width shells; an inner layer carries the full
+   width, so the page shows behind Safari's bars like other sites. Desktop is unchanged. */
+.edge-free-inner { position: absolute; inset: 0; }
+@supports (-webkit-touch-callout: none) {
+  .edge-free {
+    right: auto !important;
+    width: 0 !important;
+    min-width: 0 !important;
+    overflow: visible !important;
+  }
+  .edge-free > .edge-free-inner { right: auto; width: 100vw; overflow: hidden; }
+  .edge-free > .edge-free-head { position: absolute; top: 0; left: 0; width: 100vw; }
+
+}
+
+/* Mobile Safari bar-tint strips (components/site/EdgeColorSync.tsx): opaque, full width,
+   hanging 8px off each edge so only 4px sit under the status bar / toolbar. */
+.safari-edge { display: none; }
+html.ios-safari .safari-edge {
+  display: block;
+  position: fixed;
+  left: 0;
+  right: 0;
+  height: 12px;
+  z-index: 40;
+  pointer-events: none;
+  background-color: #05090E;
+}
+html.ios-safari .safari-edge-top { top: -8px; }
+html.ios-safari .safari-edge-bottom { bottom: -8px; }
+
+/* Mobile menu: on iPhone Safari the floating address bar sits over the bottom of the
+   page, so keep the menu's last row (quote button, contacts, Admin Login) clear of it. */
+html.ios-safari .mobile-menu-body { padding-bottom: calc(env(safe-area-inset-bottom) + 4.5rem); }
+
+/* Image curtain wipes (components/site/Reveal.tsx → ImageReveal / WipeImage).
+   Starts 1px open so lazy-loading still fetches the image; [data-wiped] plays it. */
+[data-wipe="all"] .wipe-clip {
+  clip-path: inset(calc(100% - 1px) 0 0 0);
+  transition: clip-path 1.3s cubic-bezier(0.16, 1, 0.3, 1) var(--wipe-delay, 0s);
+}
+[data-wipe="all"] .wipe-scale {
+  transform: scale(1.25);
+  transition: transform 1.8s cubic-bezier(0.16, 1, 0.3, 1) var(--wipe-delay, 0s);
+}
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  [data-wipe="desktop"] .wipe-clip {
+    clip-path: inset(calc(100% - 1px) 0 0 0);
+    transition: clip-path 1.3s cubic-bezier(0.16, 1, 0.3, 1) var(--wipe-delay, 0s);
+  }
+  [data-wipe="desktop"][data-from="left"] .wipe-clip { clip-path: inset(0 calc(100% - 1px) 0 0); }
+  [data-wipe="desktop"] .wipe-scale {
+    transform: scale(1.2);
+    transition: transform 1.8s cubic-bezier(0.16, 1, 0.3, 1) var(--wipe-delay, 0s);
+  }
+}
+[data-wipe][data-wiped] .wipe-clip { clip-path: inset(0 0 0 0); }
+[data-wipe][data-wiped] .wipe-scale { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  [data-wipe] .wipe-clip, [data-wipe] .wipe-scale { clip-path: none !important; transform: none !important; transition: none !important; }
+}
+
+/* Fail-safe for devices where JS never hydrates (see layout.tsx head script) */
+html.reveal-fallback [data-reveal] {
+  opacity: 1 !important;
+  transform: none !important;
+  clip-path: none !important;
+  -webkit-clip-path: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee-left, .animate-scroll-cue, .text-gold-metal-animate { animation: none !important; }
 }
 
 /* Rich text inside chatbot answers (dark panel) */
 .chat-html strong { color: #F5F2EB; font-weight: 600; }
-.chat-html em { color: #E3C474; }
+.chat-html em { color: #F7CD4C; }
 .chat-html ul { list-style: disc; padding-left: 1.1rem; color: rgba(245, 242, 235, 0.78); }
-.chat-html li::marker { color: #C9A24A; }
-.chat-html a, .chat-html .chat-link { color: #E3C474; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-.chat-html a:hover { color: #F3D98B; }
+.chat-html li::marker { color: #E7AE30; }
+.chat-html a, .chat-html .chat-link { color: #F7CD4C; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.chat-html a:hover { color: #FBDF68; }
 
 /* ==========================================================================
    Legacy utilities — still used by the floating chatbot.
@@ -148,7 +224,7 @@ html { scrollbar-width: thin; scrollbar-color: #8A6A22 #0B0B0B; }
     border-radius: inherit;
     pointer-events: none;
     z-index: -1;
-    background: linear-gradient(90deg, transparent 0%, rgba(212,175,55,0.08) 50%, transparent 100%);
+    background: linear-gradient(90deg, transparent 0%, rgba(231,174,48,0.08) 50%, transparent 100%);
     background-size: 200% 100%;
     animation: sweep-gradient 7s linear infinite;
   }
@@ -173,7 +249,7 @@ html { scrollbar-width: thin; scrollbar-color: #8A6A22 #0B0B0B; }
     border-radius: inherit;
     pointer-events: none;
     z-index: -1;
-    background: linear-gradient(90deg, transparent 0%, rgba(212,175,55,0.15) 50%, transparent 100%);
+    background: linear-gradient(90deg, transparent 0%, rgba(231,174,48,0.15) 50%, transparent 100%);
     background-size: 200% 100%;
     animation: sweep-gradient 7s linear infinite;
   }
@@ -196,31 +272,31 @@ html { scrollbar-width: thin; scrollbar-color: #8A6A22 #0B0B0B; }
   
   html[data-tier="high"]:not([data-reduced-motion="true"]) .liquid-glass-btn-light,
   html[data-tier="high"]:not([data-reduced-motion="true"]) .liquid-glass-btn-light-invert {
-    color: #0A0A0A !important;
+    color: #04070B !important;
   }
 
   html[data-tier="high"]:not([data-reduced-motion="true"]) .liquid-glass-btn-accent,
   html[data-tier="high"]:not([data-reduced-motion="true"]) .liquid-glass-btn-accent-invert {
-    color: #d4af37 !important;
+    color: #E7AE30 !important;
   }
 
   html[data-tier="high"]:not([data-reduced-motion="true"]) .liquid-glass-btn-accent {
-    background: rgba(212, 175, 55, 0.3) !important;
+    background: rgba(231,174,48, 0.3) !important;
   }
 
   html[data-tier="high"]:not([data-reduced-motion="true"]) .liquid-glass-btn-accent-invert {
-    background: rgba(212, 175, 55, 0.15) !important;
-    border: 1px solid rgba(212, 175, 55, 0.3) !important;
-    border-top: 1px solid rgba(212, 175, 55, 0.5) !important;
+    background: rgba(231,174,48, 0.15) !important;
+    border: 1px solid rgba(231,174,48, 0.3) !important;
+    border-top: 1px solid rgba(231,174,48, 0.5) !important;
     box-shadow: 
-      0 8px 24px rgba(212, 175, 55, 0.15),
+      0 8px 24px rgba(231,174,48, 0.15),
       inset 0 1px 1px rgba(255, 255, 255, 0.5) !important;
   }
 
   html[data-tier="high"]:not([data-reduced-motion="true"]) .liquid-glass-btn-dark {
     backdrop-filter: blur(16px) !important;
     -webkit-backdrop-filter: blur(16px) !important;
-    background: rgba(212, 175, 55, 0.12) !important; /* A bit of transparent gold */
+    background: rgba(231,174,48, 0.12) !important; /* A bit of transparent gold */
     border: 1px solid rgba(255, 255, 255, 0.15) !important;
     border-top: 1px solid rgba(255, 255, 255, 0.45) !important;
     box-shadow: 
@@ -250,12 +326,12 @@ html { scrollbar-width: thin; scrollbar-color: #8A6A22 #0B0B0B; }
     background: transparent;
   }
   html[data-tier="high"]:not([data-reduced-motion="true"]) .custom-scrollbar::-webkit-scrollbar-thumb {
-    background: rgba(212, 175, 55, 0.2);
+    background: rgba(231,174,48, 0.2);
     border-radius: 10px;
     border: 1px solid rgba(255, 255, 255, 0.1);
   }
   html[data-tier="high"]:not([data-reduced-motion="true"]) .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: rgba(212, 175, 55, 0.4);
+    background: rgba(231,174,48, 0.4);
   }
 
   /* Liquid Glass Message Style */
@@ -278,17 +354,17 @@ html { scrollbar-width: thin; scrollbar-color: #8A6A22 #0B0B0B; }
     border: 1px solid rgba(18, 18, 18, 0.08) !important;
     border-top: 1px solid rgba(255, 255, 255, 0.8) !important;
     box-shadow:
-      0 14px 30px -6px rgba(10, 10, 10, 0.14),
-      0 3px 10px rgba(10, 10, 10, 0.06) !important;
+      0 14px 30px -6px rgba(4,7,11, 0.14),
+      0 3px 10px rgba(4,7,11, 0.06) !important;
   }
 
   html[data-tier="mid"]:not([data-reduced-motion="true"]) [class*="mid-glass-card-dark"] {
-    background: linear-gradient(135deg, rgba(26, 26, 26, 0.97) 0%, rgba(10, 10, 10, 0.92) 100%) !important;
+    background: linear-gradient(135deg, rgba(26, 26, 26, 0.97) 0%, rgba(4,7,11, 0.92) 100%) !important;
     border: 1px solid rgba(255, 255, 255, 0.12) !important;
     box-shadow:
       0 18px 44px -8px rgba(0, 0, 0, 0.6),
       0 0 0 1px rgba(255, 255, 255, 0.06),
-      0 0 26px rgba(212, 175, 55, 0.1) !important;
+      0 0 26px rgba(231,174,48, 0.1) !important;
   }
 
   html[data-tier="mid"]:not([data-reduced-motion="true"]) [class*="mid-glass-btn-light-invert"] {
@@ -296,7 +372,7 @@ html { scrollbar-width: thin; scrollbar-color: #8A6A22 #0B0B0B; }
     border: 1px solid rgba(0, 0, 0, 0.08) !important;
     border-top: 1px solid rgba(255, 255, 255, 0.5) !important;
     box-shadow: 0 4px 12px -2px rgba(0,0,0,0.05), 0 0 12px rgba(255, 255, 255, 0.6) !important;
-    color: #0A0A0A !important;
+    color: #04070B !important;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
   }
 
@@ -306,17 +382,17 @@ html { scrollbar-width: thin; scrollbar-color: #8A6A22 #0B0B0B; }
   }
 
   html[data-tier="mid"]:not([data-reduced-motion="true"]) [class*="mid-glass-btn-accent-invert"] {
-    background: linear-gradient(135deg, rgba(240, 210, 100, 0.95) 0%, rgba(212, 175, 55, 0.85) 100%) !important;
-    border: 1px solid rgba(212, 175, 55, 0.3) !important;
-    border-top: 1px solid rgba(212, 175, 55, 0.5) !important;
-    box-shadow: 0 4px 12px -2px rgba(212,175,55,0.2), 0 0 15px rgba(212, 175, 55, 0.6) !important;
-    color: #0A0A0A !important;
+    background: linear-gradient(135deg, rgba(240, 210, 100, 0.95) 0%, rgba(231,174,48, 0.85) 100%) !important;
+    border: 1px solid rgba(231,174,48, 0.3) !important;
+    border-top: 1px solid rgba(231,174,48, 0.5) !important;
+    box-shadow: 0 4px 12px -2px rgba(231,174,48,0.2), 0 0 15px rgba(231,174,48, 0.6) !important;
+    color: #04070B !important;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
   }
 
   html[data-tier="mid"]:not([data-reduced-motion="true"]) [class*="mid-glass-btn-accent-invert"]:hover {
     background: linear-gradient(135deg, rgba(248, 222, 120, 1) 0%, rgba(225, 190, 75, 0.95) 100%) !important;
-    box-shadow: 0 8px 24px -4px rgba(212,175,55,0.4), 0 0 25px rgba(212, 175, 55, 0.9), inset 0 0 20px rgba(255, 220, 140, 0.6) !important;
+    box-shadow: 0 8px 24px -4px rgba(231,174,48,0.4), 0 0 25px rgba(231,174,48, 0.9), inset 0 0 20px rgba(255, 220, 140, 0.6) !important;
   }
 
   html[data-tier="mid"]:not([data-reduced-motion="true"]) [class*="mid-glass-btn-dark"] {
@@ -351,10 +427,10 @@ html { scrollbar-width: thin; scrollbar-color: #8A6A22 #0B0B0B; }
 
   @keyframes text-glow-pulse {
     0%, 100% { 
-      filter: drop-shadow(0 0 15px rgba(212, 175, 55, 0.45));
+      filter: drop-shadow(0 0 15px rgba(231,174,48, 0.45));
     }
     50% { 
-      filter: drop-shadow(0 0 30px rgba(212, 175, 55, 0.75));
+      filter: drop-shadow(0 0 30px rgba(231,174,48, 0.75));
     }
   }
 
@@ -402,7 +478,7 @@ html { scrollbar-width: thin; scrollbar-color: #8A6A22 #0B0B0B; }
     left: -50%;
     width: 40%;
     height: 200%;
-    background: linear-gradient(90deg, transparent, rgba(212,175,55,0.06), transparent);
+    background: linear-gradient(90deg, transparent, rgba(231,174,48,0.06), transparent);
     transform: translateX(-100%) rotate(25deg);
     pointer-events: none;
     z-index: 2;
@@ -420,7 +496,7 @@ html { scrollbar-width: thin; scrollbar-color: #8A6A22 #0B0B0B; }
     inset: 0;
     border-radius: inherit;
     padding: 1px;
-    background: linear-gradient(90deg, transparent, rgba(212,175,55,0.3), transparent, rgba(212,175,55,0.15), transparent);
+    background: linear-gradient(90deg, transparent, rgba(231,174,48,0.3), transparent, rgba(231,174,48,0.15), transparent);
     background-size: 300% 100%;
     -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
     mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
@@ -475,11 +551,11 @@ html { scrollbar-width: thin; scrollbar-color: #8A6A22 #0B0B0B; }
   }
   .text-outline-dark {
     color: transparent;
-    -webkit-text-stroke: 1.5px rgba(10, 10, 10, 0.14);
+    -webkit-text-stroke: 1.5px rgba(4,7,11, 0.14);
   }
   .text-outline-gold {
     color: transparent;
-    -webkit-text-stroke: 1.5px rgba(212, 175, 55, 0.4);
+    -webkit-text-stroke: 1.5px rgba(231,174,48, 0.4);
   }
   /* Flat tiers get a faint solid fill instead of a stroke */
   html[data-tier="very-low"] .text-outline-light {
@@ -487,11 +563,11 @@ html { scrollbar-width: thin; scrollbar-color: #8A6A22 #0B0B0B; }
     -webkit-text-stroke: 0;
   }
   html[data-tier="very-low"] .text-outline-dark {
-    color: rgba(10, 10, 10, 0.1);
+    color: rgba(4,7,11, 0.1);
     -webkit-text-stroke: 0;
   }
   html[data-tier="very-low"] .text-outline-gold {
-    color: rgba(212, 175, 55, 0.3);
+    color: rgba(231,174,48, 0.3);
     -webkit-text-stroke: 0;
   }
 
@@ -561,8 +637,8 @@ html { scrollbar-width: thin; scrollbar-color: #8A6A22 #0B0B0B; }
   /* Primary gold plates: slow breathing glow. drop-shadow (not box-shadow)
      so the plates' inset specular shadows survive the animation. */
   @keyframes gold-breathe {
-    0%, 100% { filter: drop-shadow(0 0 6px rgba(212, 175, 55, 0.25)); }
-    50% { filter: drop-shadow(0 0 16px rgba(212, 175, 55, 0.6)); }
+    0%, 100% { filter: drop-shadow(0 0 6px rgba(231,174,48, 0.25)); }
+    50% { filter: drop-shadow(0 0 16px rgba(231,174,48, 0.6)); }
   }
   html[data-tier="high"]:not([data-reduced-motion="true"]) .gold-breathe {
     animation: gold-breathe 3.6s ease-in-out infinite;
@@ -570,29 +646,29 @@ html { scrollbar-width: thin; scrollbar-color: #8A6A22 #0B0B0B; }
 
   /* Display-scale outlined words (hero + section headings) */
   .text-outline-display {
-    color: rgba(212, 175, 55, 0.08);
-    -webkit-text-stroke: 2.5px #D4AF37;
+    color: rgba(231,174,48, 0.08);
+    -webkit-text-stroke: 2.5px #E7AE30;
   }
   .text-outline-ink {
     /* Opaque paper fill so drafting grid lines don't show through the glyphs */
     color: #fdfbf4;
-    -webkit-text-stroke: 2px #121212;
+    -webkit-text-stroke: 2px #0A1018;
   }
   /* On the gold CTA band: transparent fill lets the gold show through the ink stroke */
   .text-outline-on-gold {
     color: transparent;
-    -webkit-text-stroke: 2px #121212;
+    -webkit-text-stroke: 2px #0A1018;
   }
   html[data-tier="very-low"] .text-outline-display {
-    color: #D4AF37;
+    color: #E7AE30;
     -webkit-text-stroke: 0;
   }
   html[data-tier="very-low"] .text-outline-ink {
-    color: #121212;
+    color: #0A1018;
     -webkit-text-stroke: 0;
   }
   html[data-tier="very-low"] .text-outline-on-gold {
-    color: #121212;
+    color: #0A1018;
     -webkit-text-stroke: 0;
   }
 

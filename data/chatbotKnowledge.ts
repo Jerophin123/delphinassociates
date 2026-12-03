@@ -30,11 +30,11 @@ export const chatbotKnowledge: KnowledgeItem[] = [
   },
   {
     keywords: [
-      "motto", "philosophy", "catchphrase", "slogan", "you dream we build",
+      "motto", "philosophy", "catchphrase", "slogan", "you dream we build", "we create comfort",
       "vision", "mission", "values", "core", "principle", "standard", "goal", "aim",
       "company vision", "what do you believe", "quality policy", "your motto"
     ],
-    answer: "Our core motto is: <em>\"You Dream We Build.\"</em> We focus on building lifelong trust through unparalleled quality and commitment to our clients' visions.",
+    answer: "Our core motto is: <em>\"We Create Comfort.\"</em> We focus on building lifelong trust through unparalleled quality and commitment to our clients' visions.",
   },
   {
     keywords: [
@@ -138,7 +138,11 @@ export const chatbotKnowledge: KnowledgeItem[] = [
   },
   {
     keywords: ["team", "staff", "employees", "people", "workers", "engineers", "management", "leadership", "technical team", "management team", "who works here", "office staff"],
-    answer: "Our team consists of highly experienced management and technical professionals. Our Management is led by <strong>Mr. Delphin P. Stanley</strong> (Founder) and <strong>Mr. B.S. Sundar Singh</strong>. Our Technical Division is led by <strong>Mr. S.M. Darwin Rholland</strong>. <a href='/about' class='text-accent underline pt-1 block'>Meet the Full Team</a>",
+    answer: "Our team consists of highly experienced management and technical professionals. Our Management is led by <strong>Mr. Delphin P. Stanley</strong> (Founder), <strong>Mr. B.S. Sundar Singh</strong> and <strong>Mr. P.T. Gopi</strong>. Our Technical Division is led by <strong>Mr. S.M. Darwin Rholland</strong>. <a href='/about' class='text-accent underline pt-1 block'>Meet the Full Team</a>",
+  },
+  {
+    keywords: ["gopi", "p.t. gopi", "pt gopi", "p t gopi", "mr gopi"],
+    answer: "<strong>Mr. P.T. Gopi (DCE, B.Tech)</strong> is a Management Team Leader at Delphin Associates, coordinating project planning, site teams and client communication to keep every build on schedule, within budget and to our quality standards.",
   },
   {
     keywords: ["sundar singh", "management leader", "financial", "operations manager", "bs sundar singh", "who handles accounts", "finance head"],
@@ -149,8 +153,8 @@ export const chatbotKnowledge: KnowledgeItem[] = [
     answer: "<strong>Mr. S.M. Darwin Rholland (B.Tech)</strong> leads our Technical Division. He focuses on precision planning, design innovation, and ensuring all projects meet the highest technical standards.",
   },
   {
-    keywords: ["godwin", "planning engineer", "execution engineer", "mr godwin", "who handles planning"],
-    answer: "<strong>Mr. Godwin (DCE)</strong> is an experienced engineer with 10 years of expertise in project planning and execution at Delphin Associates.",
+    keywords: ["mohan", "a.k.mohan", "ak mohan", "a k mohan", "mr mohan", "planning engineer", "execution engineer", "who handles planning"],
+    answer: "<strong>Mr. A.K.Mohan (DCE)</strong> is an experienced engineer with 20 years of expertise in project planning and execution at Delphin Associates.",
   },
   {
     keywords: ["janarthanan", "structural engineer", "quality control", "mr janarthanan", "who does structural design", "quality inspector"],

@@ -1,8 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { Suspense } from "react";
 import { Barlow, Barlow_Condensed, Open_Sans } from "next/font/google";
 import "./globals.css";
+import EdgeColorSync from "@/components/site/EdgeColorSync";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Analytics } from "@vercel/analytics/next";
@@ -62,7 +63,7 @@ export const metadata: Metadata = {
     template: "%s | Delphin Associates",
   },
   description:
-    "Delphin Associates - You Dream We Build. Building Trust Through Quality Since 1999. Leading civil construction company in Chennai, Tamil Nadu, specializing in residential, industrial, commercial, institutional, and church projects. Expert building consultancy and construction services.",
+    "Delphin Associates - We Create Comfort. Building Trust Through Quality Since 1999. Leading civil construction company in Chennai, Tamil Nadu, specializing in residential, industrial, commercial, institutional, and church projects. Expert building consultancy and construction services.",
   keywords: [
     "construction company Chennai",
     "civil construction Tamil Nadu",
@@ -84,10 +85,12 @@ export const metadata: Metadata = {
   authors: [{ name: "Delphin Associates" }],
   creator: "Delphin Associates",
   publisher: "Delphin Associates",
+  // Off: mobile Safari otherwise wraps numbers (e.g. bank A/C numbers) in tel: links
+  // before React hydrates, which breaks hydration. Real phone/email links are explicit.
   formatDetection: {
-    email: true,
-    address: true,
-    telephone: true,
+    email: false,
+    address: false,
+    telephone: false,
   },
   openGraph: {
     type: "website",
@@ -96,10 +99,10 @@ export const metadata: Metadata = {
     siteName: "Delphin Associates",
     title: "Delphin Associates | Civil Construction Company | Chennai, Tamil Nadu",
     description:
-      "You Dream We Build. Building Trust Through Quality Since 1999. Leading civil construction company in Chennai, Tamil Nadu, specializing in residential, industrial, commercial, institutional, and church projects.",
+      "We Create Comfort. Building Trust Through Quality Since 1999. Leading civil construction company in Chennai, Tamil Nadu, specializing in residential, industrial, commercial, institutional, and church projects.",
     images: [
       {
-        url: "/logo.jpg",
+        url: "/og-image.jpg",
         width: 1200,
         height: 630,
         alt: "Delphin Associates - Civil Construction Company",
@@ -110,8 +113,8 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Delphin Associates | Civil Construction Company | Chennai",
     description:
-      "You Dream We Build. Building Trust Through Quality Since 1999. Leading civil construction company in Chennai, Tamil Nadu.",
-    images: ["/logo.jpg"],
+      "We Create Comfort. Building Trust Through Quality Since 1999. Leading civil construction company in Chennai, Tamil Nadu.",
+    images: ["/og-image.jpg"],
     creator: "@delphin75358",
   },
   applicationName: "Delphin Associates",
@@ -145,18 +148,29 @@ export const metadata: Metadata = {
   manifest: "/manifest.json",
   icons: {
     icon: [
-      { url: "/favicon.ico?v=2", sizes: "any" },
-      { url: "/favicon 48 x 48.png?v=2", type: "image/png", sizes: "48x48" },
-      { url: "/favicon 64 x 64.png?v=2", type: "image/png", sizes: "64x64" },
-      { url: "/favicon 128 x 128.png?v=2", type: "image/png", sizes: "128x128" },
+      { url: "/favicon.ico?v=3", sizes: "any" },
+      { url: "/favicon 48 x 48.png?v=3", type: "image/png", sizes: "48x48" },
+      { url: "/favicon 64 x 64.png?v=3", type: "image/png", sizes: "64x64" },
+      { url: "/favicon 128 x 128.png?v=3", type: "image/png", sizes: "128x128" },
     ],
-    shortcut: "/favicon.ico?v=2",
+    shortcut: "/favicon.ico?v=3",
     apple: [
-      { url: "/favicon 128 x 128.png?v=2", sizes: "128x128", type: "image/png" },
+      { url: "/apple-touch-icon.png?v=3", sizes: "180x180", type: "image/png" },
     ],
   },
   category: "Construction",
   classification: "Business",
+};
+
+// viewport-fit=cover lets the page draw behind the iPhone status bar and Safari's
+// toolbars (iOS 26 otherwise paints them as solid black bars). Fixed UI pads itself
+// with env(safe-area-inset-*) so nothing sits under the notch or home indicator.
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#05090E",
+  colorScheme: "dark",
 };
 
 export default function RootLayout({
@@ -165,14 +179,37 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en-IN">
+    // suppressHydrationWarning: the inline script below adds a class to <html> before React loads
+    <html lang="en-IN" suppressHydrationWarning>
+      <head>
+        {/* Mobile Safari detection (iPhone + iPad, not Chrome/Firefox/Edge/in-app browsers on iOS).
+            Runs before first paint; used by the status-bar tint strips (EdgeColorSync). */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "(function(){var u=navigator.userAgent,d=document.documentElement,ios=/iP(hone|od|ad)/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1),other=/CriOS|FxiOS|EdgiOS|OPiOS|OPT[/]|YaBrowser|DuckDuckGo|GSA[/]|FBAN|FBAV|Instagram|Line[/]|Twitter|LinkedInApp|Snapchat|WhatsApp|Pinterest/.test(u);if(ios&&/Version[/][0-9.]+.*Safari[/]/.test(u)&&!other)d.classList.add('ios-safari')})()",
+          }}
+        />
+        {/* Fail-safe: animated reveals render hidden on the server and are
+            opened by JavaScript. If the app never hydrates (old iOS Safari,
+            blocked/failed scripts), un-hide everything after 4s. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "setTimeout(function(){if(!window.__daHydrated)document.documentElement.classList.add('reveal-fallback')},4000)",
+          }}
+        />
+        <noscript>
+          <style>{"[data-reveal]{opacity:1!important;transform:none!important;clip-path:none!important;-webkit-clip-path:none!important}"}</style>
+        </noscript>
+      </head>
       <body
         className={`${body.variable} ${display.variable} ${logo.variable} bg-ink font-sans text-paper antialiased`}
       >
         <HPOE>
           <SEOStructuredData type="Organization" />
           <SEOStructuredData type="WebSite" />
-          <Script
+          <script
             id="site-navigation-schema"
             type="application/ld+json"
             dangerouslySetInnerHTML={{
@@ -191,16 +228,6 @@ export default function RootLayout({
               })
             }}
           />
-          <nav className="sr-only" aria-label="Breadcrumb">
-            <ol itemScope itemType="https://schema.org/BreadcrumbList">
-              <li itemProp="itemListElement" itemScope itemType="https://schema.org/ListItem">
-                <a itemProp="item" href="https://www.delphinassociates.com/">
-                  <span itemProp="name">Home</span>
-                </a>
-                <meta itemProp="position" content="1" />
-              </li>
-            </ol>
-          </nav>
           <Script
             src="https://www.googletagmanager.com/gtag/js?id=G-2JT8PG47WJ"
             strategy="afterInteractive"
@@ -240,6 +267,7 @@ export default function RootLayout({
           </Suspense>
           <VisitorTracking />
           <SmoothScroll />
+          <EdgeColorSync />
           <Header />
           <main className="min-h-[100dvh]">{children}</main>
           <FloatingChatbot />

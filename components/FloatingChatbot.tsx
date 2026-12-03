@@ -86,6 +86,9 @@ const getAnswerFromKnowledgeBase = (question: string) => {
 export default function FloatingChatbot() {
   const { tier, reducedMotion } = useHPOE();
   const [isOpen, setIsOpen] = useState(false);
+  // Keeps the full-screen shell until the close animation finishes (see wrapper below)
+  const [shellOpen, setShellOpen] = useState(false);
+  if (isOpen && !shellOpen) setShellOpen(true);
   const [isMobile, setIsMobile] = useState(false);
   const isOpenRef = useRef(false);
 
@@ -289,7 +292,7 @@ export default function FloatingChatbot() {
           sender: "bot",
           text: `<strong>Delphin Associates</strong> is a premier civil construction company headquartered in Chennai, Tamil Nadu.<br/><br/>
 Established in <strong>1999</strong>, we bring over <strong>25 years of proven experience</strong> to every site, ensuring 100% quality assurance.<br/><br/>
-Our core motto is simple: <em>"You Dream We Build."</em> We focus on building lifelong trust through unparalleled quality, whether constructing a single-family home or a massive industrial campus.<br/><br/>
+Our core motto is simple: <em>"We Create Comfort."</em> We focus on building lifelong trust through unparalleled quality, whether constructing a single-family home or a massive industrial campus.<br/><br/>
 <a href='/about' class='chat-link'>Read the full story &rarr;</a>`,
           isHtml: true,
           options: [{ label: "Back to Main Menu", value: "menu" }],
@@ -442,10 +445,10 @@ Our core motto is simple: <em>"You Dream We Build."</em> We focus on building li
         const isFallback = answer.includes("I don't have that specific information");
         if (!isFallback) {
           const marketingHooks = [
-            "<br/><br/><div style='margin-top:0.8rem; padding:0.85rem; background-color:rgba(201,162,74,0.10); border-left:3px solid #C9A24A;'><strong style='color:#F3D98B; font-size:0.95rem;'>Ready to build your dream project?</strong><br/><span style='font-size:0.85rem; color:rgba(245,242,235,0.7); display:block; margin-top:0.2rem;'>Connect with our Senior Civil Engineers right now to get a precise quote and flawless execution.</span></div>",
-            "<br/><br/><div style='margin-top:0.8rem; padding:0.85rem; background-color:rgba(201,162,74,0.10); border-left:3px solid #C9A24A;'><strong style='color:#F3D98B; font-size:0.95rem;'>Why compromise on quality?</strong><br/><span style='font-size:0.85rem; color:rgba(245,242,235,0.7); display:block; margin-top:0.2rem;'>At Delphin Associates, we deliver zero-delay, turnkey construction. Click 'Book a Free Consultation' below to start your journey today!</span></div>",
-            "<br/><br/><div style='margin-top:0.8rem; padding:0.85rem; background-color:rgba(201,162,74,0.10); border-left:3px solid #C9A24A;'><strong style='color:#F3D98B; font-size:0.95rem;'>We build perfectly in Chennai.</strong><br/><span style='font-size:0.85rem; color:rgba(245,242,235,0.7); display:block; margin-top:0.2rem;'>Loved this answer? Imagine what we can do for your actual house. Let’s sit down and discuss your 3D elevation today.</span></div>",
-            "<br/><br/><div style='margin-top:0.8rem; padding:0.85rem; background-color:rgba(201,162,74,0.10); border-left:3px solid #C9A24A;'><strong style='color:#F3D98B; font-size:0.95rem;'>Looking for a trustworthy contractor?</strong><br/><span style='font-size:0.85rem; color:rgba(245,242,235,0.7); display:block; margin-top:0.2rem;'>Your search ends here. We provide 100% transparent pricing and daily site updates. Book an appointment with us below!</span></div>"
+            "<br/><br/><div style='margin-top:0.8rem; padding:0.85rem; background-color:rgba(231,174,48,0.10); border-left:3px solid #E7AE30;'><strong style='color:#FBDF68; font-size:0.95rem;'>Ready to build your dream project?</strong><br/><span style='font-size:0.85rem; color:rgba(245,242,235,0.7); display:block; margin-top:0.2rem;'>Connect with our Senior Civil Engineers right now to get a precise quote and flawless execution.</span></div>",
+            "<br/><br/><div style='margin-top:0.8rem; padding:0.85rem; background-color:rgba(231,174,48,0.10); border-left:3px solid #E7AE30;'><strong style='color:#FBDF68; font-size:0.95rem;'>Why compromise on quality?</strong><br/><span style='font-size:0.85rem; color:rgba(245,242,235,0.7); display:block; margin-top:0.2rem;'>At Delphin Associates, we deliver zero-delay, turnkey construction. Click 'Book a Free Consultation' below to start your journey today!</span></div>",
+            "<br/><br/><div style='margin-top:0.8rem; padding:0.85rem; background-color:rgba(231,174,48,0.10); border-left:3px solid #E7AE30;'><strong style='color:#FBDF68; font-size:0.95rem;'>We build perfectly in Chennai.</strong><br/><span style='font-size:0.85rem; color:rgba(245,242,235,0.7); display:block; margin-top:0.2rem;'>Loved this answer? Imagine what we can do for your actual house. Let’s sit down and discuss your 3D elevation today.</span></div>",
+            "<br/><br/><div style='margin-top:0.8rem; padding:0.85rem; background-color:rgba(231,174,48,0.10); border-left:3px solid #E7AE30;'><strong style='color:#FBDF68; font-size:0.95rem;'>Looking for a trustworthy contractor?</strong><br/><span style='font-size:0.85rem; color:rgba(245,242,235,0.7); display:block; margin-top:0.2rem;'>Your search ends here. We provide 100% transparent pricing and daily site updates. Book an appointment with us below!</span></div>"
           ];
           const hook = marketingHooks[Math.floor(Math.random() * marketingHooks.length)];
           answer = answer + hook;
@@ -492,8 +495,16 @@ Our core motto is simple: <em>"You Dream We Build."</em> We focus on building li
   const cleanLabel = (label: string) => label.replace(/^\d+\.\s*/, "");
 
   return (
-    <div data-chatbot className={`pointer-events-none fixed inset-0 flex items-end justify-end sm:inset-auto sm:bottom-8 sm:right-8 ${isOpen ? "z-[60]" : "z-[45]"}`}>
-      <AnimatePresence>
+    // Only cover the whole screen while the chat is open. A permanent invisible
+    // full-screen fixed layer touches the top and bottom edges, and iOS 26 Safari
+    // samples such layers to colour its status bar and toolbar (solid black bars).
+    <div
+      data-chatbot
+      className={`pointer-events-none fixed flex items-end justify-end sm:inset-auto sm:bottom-8 sm:right-8 ${
+        isOpen || shellOpen ? "inset-0" : "bottom-0 right-0"
+      } ${isOpen ? "z-[60]" : "z-[45]"}`}
+    >
+      <AnimatePresence onExitComplete={() => setShellOpen(false)}>
         {isOpen && (
           <motion.div
             key="chat-window"
@@ -502,7 +513,7 @@ Our core motto is simple: <em>"You Dream We Build."</em> We focus on building li
             exit={isMobile ? { y: "100%" } : { opacity: 0, y: 30, scale: 0.96 }}
             transition={{ duration: 0.5, ease: EASE }}
             style={{ transformOrigin: "bottom right" }}
-            className="pointer-events-auto absolute inset-0 flex flex-col overflow-hidden bg-ink-800 text-paper shadow-[0_30px_80px_rgba(0,0,0,0.55)] sm:inset-auto sm:bottom-0 sm:right-0 sm:h-[620px] sm:max-h-[calc(100svh-6rem)] sm:w-[400px] sm:border sm:border-gold-500/25"
+            className="pointer-events-auto absolute inset-0 flex flex-col overflow-hidden bg-ink-800 pt-[env(safe-area-inset-top)] text-paper sm:pt-0 shadow-[0_30px_80px_rgba(0,0,0,0.55)] sm:inset-auto sm:bottom-0 sm:right-0 sm:h-[620px] sm:max-h-[calc(100svh-6rem)] sm:w-[400px] sm:border sm:border-gold-500/25"
             role="dialog"
             aria-label="Delphin Associates assistant"
             data-lenis-prevent
@@ -548,7 +559,7 @@ Our core motto is simple: <em>"You Dream We Build."</em> We focus on building li
             <span className="block h-[2px] w-full shrink-0 bg-gold-metal" aria-hidden />
 
             {/* Messages */}
-            <div className="flex-1 space-y-5 overflow-y-auto overscroll-contain px-5 py-6 [scrollbar-color:#8A6A22_transparent] [scrollbar-width:thin]" data-lenis-prevent>
+            <div className="flex-1 space-y-5 overflow-y-auto overscroll-contain px-5 py-6 [scrollbar-color:#9A5A06_transparent] [scrollbar-width:thin]" data-lenis-prevent>
               {messages.map((msg) => {
                 const bot = msg.sender === "bot";
                 return (
@@ -646,7 +657,7 @@ Our core motto is simple: <em>"You Dream We Build."</em> We focus on building li
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.95 }}
             transition={{ duration: 0.4, ease: EASE }}
-            className="pointer-events-auto absolute bottom-24 right-4 w-[min(18rem,calc(100vw-2rem))] sm:bottom-20 sm:right-0"
+            className="pointer-events-auto absolute bottom-[calc(6rem+env(safe-area-inset-bottom))] right-4 w-[min(18rem,calc(100vw-2rem))] sm:bottom-20 sm:right-0"
           >
             <button
               type="button"
@@ -677,7 +688,7 @@ Our core motto is simple: <em>"You Dream We Build."</em> We focus on building li
           animate={{ opacity: 1, scale: 1 }}
           whileTap={{ scale: 0.94 }}
           onClick={() => { setIsOpen(true); setShowNotification(false); setHasUnread(false); }}
-          className="group pointer-events-auto relative mb-4 mr-4 flex h-14 items-center overflow-hidden bg-ink shadow-[0_12px_35px_rgba(0,0,0,0.45)] ring-1 ring-gold-500/50 sm:mb-0 sm:mr-0"
+          className="group pointer-events-auto relative mb-[max(1rem,env(safe-area-inset-bottom))] mr-[max(1rem,env(safe-area-inset-right))] flex h-14 items-center overflow-hidden bg-ink shadow-[0_12px_35px_rgba(0,0,0,0.45)] ring-1 ring-gold-500/50 sm:mb-0 sm:mr-0"
           aria-label="Open chat"
         >
           <span className="max-w-0 overflow-hidden whitespace-nowrap font-display text-sm font-semibold uppercase tracking-[0.18em] text-paper transition-all duration-500 ease-expo group-hover:max-w-[10rem] group-hover:pl-5">

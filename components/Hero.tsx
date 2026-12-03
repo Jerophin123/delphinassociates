@@ -33,7 +33,7 @@ export default function Hero() {
   }, []);
 
   return (
-    <section ref={ref} id="home-hero" className="relative flex min-h-[100svh] flex-col justify-end overflow-hidden bg-ink" aria-label="Delphin Associates - You dream, we build">
+    <section ref={ref} id="home-hero" data-edge-color="#0A243C" data-edge-bottom="#05090E" className="relative flex min-h-[100svh] flex-col justify-end overflow-hidden bg-ink" aria-label="Delphin Associates - We create comfort">
       {/* Footage */}
       <motion.div style={{ scale: videoScale }} className="absolute inset-0">
         <motion.div className="absolute inset-0" initial={{ scale: 1.18 }} animate={ready ? { scale: 1 } : undefined} transition={{ duration: 2.6, ease: EASE }}>
@@ -66,10 +66,10 @@ export default function Hero() {
           Civil Engineers &amp; Contractors · Chennai · Est. 1999
         </motion.div>
 
-        <h1 className="mt-6 font-display font-bold uppercase leading-[0.86] tracking-[-0.01em]" aria-label="You dream. We build.">
+        <h1 className="mt-6 font-display font-bold uppercase leading-[0.86] tracking-[-0.01em]" aria-label="We create comfort.">
           {[
-            { text: "You dream.", cls: "text-paper" },
-            { text: "We build.", cls: "text-gold-metal text-gold-metal-animate" },
+            { text: "We create", cls: "text-paper" },
+            { text: "comfort.", cls: "text-gold-metal text-gold-metal-animate" },
           ].map((line, li) => (
             <span key={line.text} className="block overflow-hidden pb-[0.04em]" aria-hidden>
               <motion.span

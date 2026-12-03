@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     description:
       "Meet our experienced management and technical team of engineers dedicated to delivering quality construction projects in Chennai, Tamil Nadu.",
     url: "/team",
-    images: [{ url: "/logo.jpg", width: 1200, height: 630, alt: "Delphin Associates Team" }],
+    images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: "Delphin Associates Team" }],
   },
   alternates: { canonical: "/team" },
 };

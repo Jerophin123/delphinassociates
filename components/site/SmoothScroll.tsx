@@ -13,6 +13,12 @@ export default function SmoothScroll() {
   const pathname = usePathname();
 
   useEffect(() => {
+    // Tells the fail-safe script in layout.tsx that JS is running fine.
+    (window as Window & { __daHydrated?: boolean }).__daHydrated = true;
+    document.documentElement.classList.remove("reveal-fallback");
+  }, []);
+
+  useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce) return;
 

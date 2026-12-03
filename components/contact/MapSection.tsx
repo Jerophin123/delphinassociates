@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowUpRight } from "lucide-react";
+import { WipeImage } from "../site/Reveal";
 import { company } from "@/data/site";
 
 export default function MapSection() {
@@ -10,15 +11,17 @@ export default function MapSection() {
 
   return (
     <section className="relative h-[60svh] min-h-[420px] overflow-hidden bg-ink">
-      <iframe
-        src={mapEmbedUrl}
-        className="absolute inset-0 h-full w-full [filter:grayscale(1)_invert(0.92)_contrast(0.9)_sepia(0.25)]"
-        style={{ border: 0 }}
-        loading="lazy"
-        referrerPolicy="no-referrer-when-downgrade"
-        title="Delphin Associates location map"
-        allowFullScreen
-      />
+      <WipeImage className="absolute inset-0">
+        <iframe
+          src={mapEmbedUrl}
+          className="absolute inset-0 h-full w-full [filter:grayscale(1)_invert(0.92)_contrast(0.9)_sepia(0.25)]"
+          style={{ border: 0 }}
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+          title="Delphin Associates location map"
+          allowFullScreen
+        />
+      </WipeImage>
       <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-paper to-transparent" aria-hidden />
       <a
         href={mapsAppUrl}

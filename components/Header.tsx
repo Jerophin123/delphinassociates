@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import BrandLogo from "./site/BrandLogo";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -52,6 +53,8 @@ export default function Header() {
       setOnLight(lightVotes >= 2);
     };
     let ticking = false;
+    let lastProbe = 0;
+    let probeTimer = 0;
     const update = () => {
       const y = window.scrollY;
       setScrolled(y > 40);
@@ -59,7 +62,16 @@ export default function Header() {
       if (y > 400 && y > last + 4) setHidden(true);
       else if (y < last - 4 || y < 400) setHidden(false);
       last = y;
-      detectGround();
+      // The light/dark probe forces style + layout work (elementsFromPoint, computed
+      // styles), so run it ~6x a second while scrolling, plus once when scrolling stops.
+      const now = performance.now();
+      clearTimeout(probeTimer);
+      if (now - lastProbe > 160) {
+        lastProbe = now;
+        detectGround();
+      } else {
+        probeTimer = window.setTimeout(detectGround, 180);
+      }
       ticking = false;
     };
     const onScroll = () => {
@@ -103,8 +115,9 @@ export default function Header() {
         initial={{ y: -120 }}
         animate={{ y: hidden && !open ? -120 : 0 }}
         transition={{ duration: 0.6, ease: EASE }}
-        className="fixed inset-x-0 top-0 z-50"
+        className="edge-free fixed inset-x-0 top-0 z-50"
       >
+        <div className="edge-free-head">
         {/* Utility bar */}
         <div
           className={`hidden overflow-hidden border-b border-paper/10 bg-ink-900 text-paper/60 transition-all duration-500 lg:block ${
@@ -125,7 +138,7 @@ export default function Header() {
             </div>
             <div className="flex items-center gap-5">
               <a href={company.loginUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 transition-colors hover:text-gold-400">
-                <HardHat className="h-3.5 w-3.5 text-gold-500" aria-hidden /> Client Login
+                <HardHat className="h-3.5 w-3.5 text-gold-500" aria-hidden /> Admin Login
               </a>
               <span className="h-3 w-px bg-paper/20" aria-hidden />
               <Socials className="h-3.5 w-3.5" />
@@ -135,25 +148,22 @@ export default function Header() {
 
         {/* Main bar */}
         <div
-          className={`transition-[background-color,backdrop-filter,border-color] duration-500 ${
-            light
-              ? "border-b border-ink/10 bg-paper/90 shadow-[0_8px_30px_rgba(11,11,11,0.06)] backdrop-blur-xl"
+          // The bar's colour also fills the iPhone status-bar strip (safe-area padding),
+          // and goes fully transparent while the header is slid away: iOS 26 Safari
+          // samples fixed elements at the top edge to colour its status bar.
+          className={`pt-[env(safe-area-inset-top)] transition-[background-color,backdrop-filter,border-color] duration-500 ${
+            hidden && !open
+              ? "border-b border-transparent bg-transparent"
+              : light
+              ? "border-b border-ink/10 bg-paper/90 shadow-[0_8px_30px_rgba(5,9,14,0.06)] backdrop-blur-md lg:backdrop-blur-xl"
               : scrolled || open
-              ? "border-b border-gold-500/20 bg-ink/90 backdrop-blur-xl"
+              ? "border-b border-gold-500/20 bg-ink/90 backdrop-blur-md lg:backdrop-blur-xl"
               : "border-b border-transparent bg-transparent"
           }`}
         >
           <nav className="container-site flex h-20 items-center justify-between gap-6 lg:h-24" aria-label="Main navigation">
             <Link href="/" className="relative z-10 shrink-0" aria-label="Delphin Associates home">
-              <Image
-                src="/logo.jpg"
-                alt="Delphin Associates - Civil Engineers and Contractors, Chennai"
-                width={2726}
-                height={1544}
-                priority
-                className="h-11 w-auto sm:h-12 lg:h-14"
-                sizes="120px"
-              />
+              <BrandLogo tone={light ? "light" : "dark"} priority />
             </Link>
 
             <ul className="hidden items-center gap-1 lg:flex">
@@ -209,6 +219,7 @@ export default function Header() {
             </div>
           </nav>
         </div>
+        </div>
       </motion.header>
 
       {/* Mobile overlay menu */}
@@ -220,12 +231,12 @@ export default function Header() {
             animate={{ clipPath: "inset(0 0 0% 0)" }}
             exit={{ clipPath: "inset(0 0 100% 0)" }}
             transition={{ duration: 0.8, ease: EASE }}
-            className="fixed inset-0 z-[48] flex h-[100svh] flex-col bg-ink pt-20 lg:hidden"
+            className="fixed inset-0 z-[48] flex h-[100dvh] flex-col overflow-y-auto overscroll-contain bg-ink pt-[calc(5rem+env(safe-area-inset-top))] lg:hidden"
             data-lenis-prevent
           >
             {/* Everything is sized from the screen height so the whole menu fits without scrolling */}
-            <div className="container-site flex min-h-0 flex-1 flex-col pb-[max(1rem,env(safe-area-inset-bottom))]">
-              <ul className="flex min-h-0 flex-1 flex-col justify-center border-t border-paper/10">
+            <div className="mobile-menu-body container-site flex min-h-fit flex-1 flex-col pb-[calc(env(safe-area-inset-bottom)+1.25rem)]">
+              <ul className="flex min-h-fit flex-1 flex-col justify-center border-t border-paper/10">
                 {navItems.map((item, i) => (
                   <li key={item.href} className="overflow-hidden border-b border-paper/10">
                     <motion.div
@@ -271,7 +282,7 @@ export default function Header() {
                     <Socials className="h-[18px] w-[18px]" />
                   </div>
                   <a href={company.loginUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 font-display text-xs font-semibold uppercase tracking-[0.18em] text-paper/70">
-                    <HardHat className="h-4 w-4 text-gold-500" aria-hidden /> Client Login
+                    <HardHat className="h-4 w-4 text-gold-500" aria-hidden /> Admin Login
                   </a>
                 </div>
               </motion.div>

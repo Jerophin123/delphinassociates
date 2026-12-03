@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import Eyebrow from "../site/Eyebrow";
 import SplitHeading from "../site/SplitHeading";
-import Reveal from "../site/Reveal";
+import Reveal, { WipeImage } from "../site/Reveal";
 
 const TILES = [
   { href: "/about", title: "About us", text: "Our story since 1999, objectives and the promises we keep on every site.", image: "/projects/church-madhavaram.jpg", span: "lg:col-span-3" },
@@ -37,7 +37,9 @@ export default function ExploreTiles() {
           {TILES.map((t, i) => (
             <Reveal key={t.href} delay={(i % 3) * 0.08} className={t.span}>
               <Link href={t.href} className="group relative flex h-72 flex-col justify-end overflow-hidden bg-ink-700 p-6 sm:h-80 sm:p-8">
-                <Image src={t.image} alt="" fill sizes="(min-width:1024px) 50vw, 100vw" className="object-cover opacity-60 transition-all duration-1000 ease-expo group-hover:scale-110 group-hover:opacity-40" />
+                <WipeImage className="absolute inset-0" delay={(i % 3) * 0.1}>
+                  <Image src={t.image} alt="" fill sizes="(min-width:1024px) 50vw, 100vw" className="object-cover opacity-60 transition-all duration-1000 ease-expo group-hover:scale-110 group-hover:opacity-40" />
+                </WipeImage>
                 <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/60 to-transparent" aria-hidden />
                 <span className="absolute left-6 top-6 font-display text-sm text-gold-400 sm:left-8 sm:top-8">0{i + 1}</span>
                 <span className="absolute right-6 top-6 flex h-12 w-12 items-center justify-center border border-paper/25 transition-all duration-500 group-hover:rotate-45 group-hover:border-gold-500 group-hover:bg-gold-500 group-hover:text-ink sm:right-8 sm:top-8">

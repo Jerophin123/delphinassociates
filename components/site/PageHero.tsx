@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useScroll, useTransform } from "framer-motion";
+import { WipeImage } from "./Reveal";
 import { useRef } from "react";
 import { ChevronRight } from "lucide-react";
 import SplitHeading from "./SplitHeading";
@@ -36,7 +37,7 @@ export default function PageHero({
   const lines = accent ? [title, { text: accent, className: "text-gold-metal" }] : [title];
 
   return (
-    <section ref={ref} className="relative flex min-h-[78svh] items-end overflow-hidden bg-ink grain">
+    <section ref={ref} data-edge-dim="0.52" className="relative flex min-h-[78svh] items-end overflow-hidden bg-ink grain">
       <motion.div style={{ y }} className="absolute inset-0">
         <motion.div
           className="absolute inset-0"
@@ -44,7 +45,9 @@ export default function PageHero({
           animate={ready ? { scale: 1 } : undefined}
           transition={{ duration: 2.4, ease: EASE }}
         >
-          <Image src={image} alt="" fill priority sizes="100vw" className="object-cover" />
+          <WipeImage className="absolute inset-0" play={ready}>
+            <Image src={image} alt="" fill priority sizes="100vw" className="object-cover" />
+          </WipeImage>
         </motion.div>
       </motion.div>
       <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/70 to-ink/40" aria-hidden />

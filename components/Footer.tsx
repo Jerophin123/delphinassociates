@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import BrandLogo from "./site/BrandLogo";
 import Image from "next/image";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
@@ -15,13 +16,28 @@ export default function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer ref={ref} className="relative overflow-hidden border-t border-gold-500/20 bg-ink-900 text-paper/60" itemScope itemType="https://schema.org/Organization">
-      <meta itemProp="name" content={company.name} />
+    <footer ref={ref} className="relative isolate overflow-hidden border-t border-gold-500/20 bg-ink-900 text-paper/60">
+      {/* DEL badge as a colourless background watermark, tucked into the bottom-right
+          corner behind the content (takes no layout space). Greyscale + screen blend so
+          the badge's dark disc melts away and only its lines remain. */}
+      <motion.div
+        style={{ y: wordY }}
+        className="pointer-events-none absolute -bottom-16 -right-16 -z-10 aspect-square w-[18rem] select-none sm:-bottom-24 sm:-right-24 sm:w-[30rem] lg:w-[36rem]"
+        aria-hidden
+      >
+        <Image
+          src="/logo-del.png"
+          alt=""
+          fill
+          sizes="(min-width:1024px) 576px, (min-width:640px) 480px, 288px"
+          className="object-contain opacity-[0.16] mix-blend-screen [filter:grayscale(1)_brightness(1.8)_contrast(1.2)]"
+        />
+      </motion.div>
       <div className="container-site pt-20 sm:pt-28">
         <div className="grid gap-14 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <Image src="/logo.jpg" alt="Delphin Associates logo" width={2726} height={1544} className="h-20 w-auto" sizes="160px" itemProp="logo" />
-            <p className="mt-6 max-w-sm text-sm leading-relaxed" itemProp="description">
+            <BrandLogo size="lg" />
+            <p className="mt-6 max-w-sm text-sm leading-relaxed">
               Civil engineers and contractors building homes, factories, campuses and churches across Tamil Nadu since 1999.
             </p>
             <div className="mt-8 flex gap-5 text-paper/70">
@@ -39,7 +55,7 @@ export default function Footer() {
                   </li>
                 ))}
                 <li>
-                  <a href={company.loginUrl} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-paper">Client Login</a>
+                  <a href={company.loginUrl} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-paper">Admin Login</a>
                 </li>
               </ul>
             </div>
@@ -56,20 +72,20 @@ export default function Footer() {
             <div>
               <h4 className="mb-6 font-display text-sm font-semibold uppercase tracking-[0.25em] text-gold-400">Head Office</h4>
               <ul className="space-y-4 text-sm">
-                <li className="flex gap-3" itemProp="address" itemScope itemType="https://schema.org/PostalAddress">
+                <li className="flex gap-3">
                   <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-gold-500" aria-hidden />
-                  <span itemProp="streetAddress">{company.address}</span>
+                  <span>{company.address}</span>
                 </li>
                 {company.phones.map((p) => (
                   <li key={p.href}>
-                    <a href={p.href} className="flex gap-3 transition-colors hover:text-paper" itemProp="telephone">
+                    <a href={p.href} className="flex gap-3 transition-colors hover:text-paper">
                       <Phone className="h-4 w-4 shrink-0 text-gold-500" aria-hidden /> {p.label}
                     </a>
                   </li>
                 ))}
                 {company.emails.map((e) => (
                   <li key={e}>
-                    <a href={`mailto:${e}`} className="flex gap-3 break-all transition-colors hover:text-paper" itemProp="email">
+                    <a href={`mailto:${e}`} className="flex gap-3 break-all transition-colors hover:text-paper">
                       <Mail className="h-4 w-4 shrink-0 text-gold-500" aria-hidden /> {e}
                     </a>
                   </li>
@@ -92,25 +108,10 @@ export default function Footer() {
 
       </div>
 
-      {/* Giant wordmark, fused into the footer: it rises out of a gold glow and
-          its top dissolves into the footer ground instead of sitting as a block. */}
-      <div className="pointer-events-none relative -mt-6 select-none overflow-hidden pb-6 pt-16 sm:-mt-10 sm:pb-10" aria-hidden>
-        <div className="absolute inset-x-0 bottom-0 h-full bg-[radial-gradient(ellipse_60%_70%_at_50%_100%,rgba(201,162,74,0.18),transparent_70%)]" />
-        <motion.div
-          style={{ y: wordY }}
-          className="relative flex flex-col items-center text-center [mask-image:linear-gradient(to_bottom,transparent_0%,black_42%)] [-webkit-mask-image:linear-gradient(to_bottom,transparent_0%,black_42%)]"
-        >
-          <p className="text-gold-metal pl-[0.2em] font-logo text-[11.5vw] font-bold uppercase leading-[0.9] tracking-[0.2em]">Delphin</p>
-          {/* padding-left offsets the trailing letter-spacing so the word sits truly centred */}
-          <p className="text-gold-metal mt-[1.2vw] pl-[0.3em] font-logo text-[4.4vw] font-bold uppercase leading-none tracking-[0.3em]">
-            Associates
-          </p>
-        </motion.div>
-      </div>
 
       <div className="container-site">
         <div className="relative z-10 flex flex-col items-start justify-between gap-6 border-t border-gold-500/20 py-8 text-xs sm:flex-row sm:items-center">
-          <p>© {year} Delphin Associates. All rights reserved. You Dream. We Build. Since 1999.</p>
+          <p>© {year} Delphin Associates. All rights reserved. We Create Comfort. Since 1999.</p>
           <button
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}

@@ -6,7 +6,7 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
 import { ArrowLeft, ArrowRight, Calendar, Check, MapPin } from "lucide-react";
 import SplitHeading from "../site/SplitHeading";
-import Reveal from "../site/Reveal";
+import Reveal, { WipeImage } from "../site/Reveal";
 import Eyebrow from "../site/Eyebrow";
 import { useHPOE } from "../HPOE";
 
@@ -52,14 +52,16 @@ export default function ProjectDetailContent({
         <motion.div style={{ y }} className="absolute inset-0">
           <motion.div className="absolute inset-0" initial={{ scale: 1.2 }} animate={{ scale: 1 }} transition={{ duration: 2.4, ease: EASE }}>
             {project.image && (
-              <Image
-                src={project.image}
-                alt={`${project.title} - ${project.category} construction project by Delphin Associates in ${project.location}`}
-                fill
-                priority
-                sizes="100vw"
-                className="object-cover"
-              />
+              <WipeImage className="absolute inset-0">
+                <Image
+                  src={project.image}
+                  alt={`${project.title} - ${project.category} construction project by Delphin Associates in ${project.location}`}
+                  fill
+                  priority
+                  sizes="100vw"
+                  className="object-cover"
+                />
+              </WipeImage>
             )}
           </motion.div>
         </motion.div>

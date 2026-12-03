@@ -5,7 +5,7 @@
 
 export const company = {
   name: "Delphin Associates",
-  tagline: "You Dream. We Build.",
+  tagline: "We Create Comfort.",
   since: 1999,
   address: "No. 261A, 6th Main Road, LIC Nagar, Madipakkam, Chennai - 600 091",
   phones: [
@@ -162,6 +162,12 @@ export const management = [
     qualifications: "DCE, B.Tech",
     bio: "Ensures transparency in financial systems and timely project completion, managing operations with a focus on client satisfaction and organisational efficiency.",
   },
+  {
+    name: "Mr. P.T. Gopi",
+    role: "Management Team Leader",
+    qualifications: "DCE, B.Tech",
+    bio: "Coordinates project planning, site teams and client communication, keeping every build on schedule, within budget and true to Delphin's quality standards.",
+  },
 ];
 
 export const technical = [
@@ -171,7 +177,7 @@ export const technical = [
     qualifications: "B.Tech",
     bio: "Leads the technical division with a focus on precision planning, design innovation and quality-driven execution.",
   },
-  { name: "Mr. Godwin", role: "Civil Engineer", qualifications: "DCE · 10 yrs", bio: "Project planning and execution." },
+  { name: "Mr. A.K.Mohan", role: "Civil Engineer", qualifications: "DCE · 20 yrs", bio: "Project planning and execution." },
   { name: "Mr. Janarthanan S.", role: "Civil Engineer", qualifications: "DCE · 10 yrs", bio: "Structural design and quality control." },
   { name: "Mr. John Griffin C.", role: "Civil Engineer", qualifications: "DCE Civil · 6 yrs", bio: "Residential and commercial projects." },
   { name: "Mr. Glenn Grifton C.", role: "Civil Engineer", qualifications: "BE Civil · 4 yrs", bio: "Contributing to modern construction solutions." },
