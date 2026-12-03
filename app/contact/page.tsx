@@ -23,14 +23,6 @@ export const metadata: Metadata = {
     description:
       "Get in touch with Delphin Associates. Located at No. 261A, 6th Main road, LIC nagar, Madipakkam, Chennai- 600 091. Call us or send us a message for your construction needs.",
     url: "/contact",
-    images: [
-      {
-        url: "/og-image.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Contact Delphin Associates",
-      },
-    ],
   },
   alternates: {
     canonical: "/contact",

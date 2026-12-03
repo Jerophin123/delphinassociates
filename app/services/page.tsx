@@ -26,7 +26,6 @@ export const metadata: Metadata = {
     description:
       "Comprehensive construction and consultancy services including residential, industrial, commercial, institutional, and church projects. Expert services in Chennai, Tamil Nadu.",
     url: "/services",
-    images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: "Delphin Associates Services" }],
   },
   alternates: { canonical: "/services" },
 };

@@ -52,16 +52,6 @@ export async function generateMetadata({
       title: `${project.title} | Projects | Delphin Associates`,
       description: detail?.overview ?? project.description,
       url: `/projects/${project.id}`,
-      images: project.image
-        ? [
-            {
-              url: project.image,
-              width: 1200,
-              height: 630,
-              alt: `${project.title} project image`,
-            },
-          ]
-        : undefined,
     },
     alternates: {
       canonical: `/projects/${project.id}`,

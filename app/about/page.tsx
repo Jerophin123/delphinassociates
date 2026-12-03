@@ -25,7 +25,6 @@ export const metadata: Metadata = {
     description:
       "Learn about Delphin Associates - established in 1999, providing building consultancy, construction, and project execution services across Tamil Nadu. Over 25 years of experience in civil construction.",
     url: "/about",
-    images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: "Delphin Associates" }],
   },
   alternates: { canonical: "/about" },
 };

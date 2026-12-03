@@ -38,7 +38,6 @@ export const metadata: Metadata = {
     description:
       "We Create Comfort. Building Trust Through Quality Since 1999. Leading civil construction company in Chennai, Tamil Nadu, specializing in residential, industrial, commercial, institutional, and church projects.",
     url: "/",
-    images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: "Delphin Associates - Civil Engineers & Contractors" }],
   },
   alternates: { canonical: "/" },
 };

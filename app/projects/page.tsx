@@ -25,7 +25,6 @@ export const metadata: Metadata = {
     description:
       "Explore our portfolio of completed projects including residential flats, industrial buildings, church buildings, and institutional structures across Tamil Nadu.",
     url: "/projects",
-    images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: "Delphin Associates Projects Portfolio" }],
   },
   alternates: { canonical: "/projects" },
 };
