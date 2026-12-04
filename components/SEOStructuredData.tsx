@@ -1,4 +1,6 @@
 
+import { publicContactEmail } from "@/data/site";
+
 interface StructuredDataProps {
   type?: "Organization" | "LocalBusiness" | "WebSite";
 }
@@ -73,10 +75,12 @@ export default function SEOStructuredData({ type = "LocalBusiness" }: Structured
     logo: `${baseUrl}/logo-del.png`,
     description:
       "Delphin Associates - We Create Comfort. Building Trust Through Quality Since 1999. Leading civil construction company in Chennai, Tamil Nadu.",
+    email: publicContactEmail,
     foundingDate: "1999",
     contactPoint: {
       "@type": "ContactPoint",
       telephone: "+91-98412-43345",
+      email: publicContactEmail,
       contactType: "customer service",
       areaServed: "IN",
       availableLanguage: ["English", "Tamil"],
@@ -95,6 +99,7 @@ export default function SEOStructuredData({ type = "LocalBusiness" }: Structured
     url: baseUrl,
     telephone: "+91-98412-43345",
     sameAs: sameAsSchema,
+    email: publicContactEmail,
     priceRange: "$$",
     address: {
       "@type": "PostalAddress",

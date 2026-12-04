@@ -65,21 +65,15 @@ export default function Testimonials() {
           <div className="min-h-[22rem] lg:col-span-9" aria-live="polite">
             <AnimatePresence mode="wait">
               <motion.figure key={index} className="m-0">
-                <blockquote className="font-display text-3xl font-medium leading-[1.2] tracking-tight sm:text-5xl lg:text-[3.4rem]">
-                  {t.quote.split(" ").map((w, i) => (
-                    <span key={i} className="inline-block overflow-hidden align-bottom">
-                      <motion.span
-                        className="inline-block"
-                        initial={{ y: "100%", opacity: 0 }}
-                        animate={{ y: "0%", opacity: 1 }}
-                        exit={{ y: "-100%", opacity: 0 }}
-                        transition={{ duration: 0.7, delay: i * 0.012, ease: EASE }}
-                      >
-                        {w}&nbsp;
-                      </motion.span>
-                    </span>
-                  ))}
-                </blockquote>
+                <motion.blockquote
+                  className="font-display text-3xl/[1.2] font-medium tracking-tight sm:text-5xl/[1.2] lg:text-[3.4rem]/[1.2]"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.5, ease: EASE }}
+                >
+                  {t.quote}
+                </motion.blockquote>
                 <motion.figcaption
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}

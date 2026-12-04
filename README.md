@@ -68,7 +68,7 @@ Welcome to the **Delphin Associates** primary enterprise web application. Delphi
 - **Church Buildings**: Specialized architectural capabilities for religious and community gathering spaces.
 
 ### Digital Transformation Goal
-Historically, civil engineering firms operate via traditional referral networks. This application represents a massive paradigm shift for the business—acting not just as a static portfolio, but as a fully autonomous, 24/7 digital front door. The platform is intentionally engineered to capture inbound B2B and B2C leads, instantly triage customer intent via an AI-inspired heuristic chatbot, and seamlessly route high-value inquiries directly to administrative operations via integrations with Google Workspace (Gmail SMTP) and Google Cloud (Google Sheets Analytics).
+Historically, civil engineering firms operate via traditional referral networks. This application represents a massive paradigm shift for the business—acting not just as a static portfolio, but as a fully autonomous, 24/7 digital front door. The platform is intentionally engineered to capture inbound B2B and B2C leads, instantly triage customer intent via an AI-inspired heuristic chatbot, and seamlessly route high-value inquiries directly to administrative operations via integrations with Zoho Mail (SMTP) and Google Cloud (Google Sheets Analytics).
 
 ---
 
@@ -188,16 +188,18 @@ GOOGLE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\nYOUR_MASSIVE_ALPHANUMERIC_KEY_H
 GOOGLE_SHEET_ID="your_specific_google_sheet_id_here"
 ```
 
-#### 2. SMTP Notification Pipeline (Gmail)
-To prevent rate limiting and ensure deliverability, we utilize dedicated application-specific passwords.
+#### 2. Zoho Mail notifications
+
+Copy the outgoing SMTP hostname from Server Configuration Details in your Zoho Mail account. The contact form uses port 465 with TLS. Enter the same settings in the deployment environment.
 
 ```env
-# The authorized outbound email address
-GMAIL_USER="delphinassociates@gmail.com"
-
-# The 16-character App Password generated via Google Account Security > 2-Step Verification
-GMAIL_APP_PASSWORD="xxxx xxxx xxxx xxxx"
+ZOHO_SMTP_HOST=
+ZOHO_MAIL_USER=
+ZOHO_APP_PASSWORD=
+CONTACT_FORM_RECIPIENTS=
 ```
+
+Use the full Zoho mailbox address as the username. This mailbox sends customer confirmations and sends enquiry alerts to the comma-separated email addresses in `CONTACT_FORM_RECIPIENTS`. Store its application-specific password in the environment.
 
 #### 3. General Next.js & Meta Configuration
 ```env
@@ -423,7 +425,7 @@ The central nervous system for our lead generation.
 
 #### Internal Workflow Sequence:
 1. **Parses & Validates**: Extracts JSON payload. If `name`, `email`, or `message` is missing, immediately aborts with `HTTP 400 Bad Request`.
-2. **SMTP Instantiation**: Connects to the Gmail relays via NodeMailer using the `GMAIL_APP_PASSWORD`.
+2. **SMTP Instantiation**: Connects to Zoho Mail via NodeMailer using the `ZOHO_APP_PASSWORD`.
 3. **Template Compilation**: Passes the raw data to `getClientEmailHTML()` and `getAdminEmailHTML()` located in `lib/email-templates.ts`. These templates use strict inline CSS to guarantee absolute rendering conformity across Outlook, Apple Mail, and Gmail.
 4. **Data Multiplexing**: 
    - Fires an email to the client: *"Thank you for contacting Delphin Associates..."*
@@ -533,7 +535,7 @@ Because we lean heavily into Next.js App Router server features, complex global 
 
 Security is paramount, especially when handling user emails, phone numbers, and enterprise API keys.
 
-- **Vulnerable Data Obfuscation**: Keys like `GOOGLE_PRIVATE_KEY` and `GMAIL_APP_PASSWORD` never, under any circumstances, leak to the client. They are assessed exclusively inside the `/api/` node containers.
+- **Vulnerable Data Obfuscation**: Keys like `GOOGLE_PRIVATE_KEY` and `ZOHO_APP_PASSWORD` never, under any circumstances, leak to the client. They are assessed exclusively inside the `/api/` node containers.
 - **Cross-Origin Resource Sharing (CORS)**: Our Serverless functions by default only accept requests originating from the exact domain they are hosted on, nullifying external domain POST attacks.
 - **Input Sanitization**: While simplistic, the Next.js `Request` parsing strips malicious binaries. Future integrations will heavily utilize `Zod` validation schemas to parse objects prior to SQL or Sheet insertions.
 
@@ -594,7 +596,7 @@ If you spot an opportunity to abstract a component (e.g., pulling a standard but
 A: Ensure your `.env.local` file contains the exact `GOOGLE_PRIVATE_KEY` string. If your key has literal `\n` characters in the string from a JSON file, ensure you copy the entire thing with quotes, or format it cleanly for dotenv to parse.
 
 **Q: The application runs but Emails are not sending via the Contact API.**
-A: First, check the Node terminal for Nodemailer stack traces. Commonly, Google disables App Passwords if an account is compromised or 2FA is disabled. You must have 2FA enabled on the `delphinassociates@gmail.com` account to generate valid App Passwords.
+Check the server log for the SMTP error. Confirm the hostname matches the account's Zoho server settings and verify the full mailbox address and app password.
 
 **Q: Tailwind classes aren't applying correctly.**
 A: Sometimes Webpack aggressively caches classes. Shut down the server `CTRL+C`, delete the `.next` directory (`rm -rf .next`), and restart the server `npm run dev`.

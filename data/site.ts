@@ -3,6 +3,8 @@
  * Components read from here so content edits never touch layout code.
  */
 
+export const publicContactEmail = "delphin@delphinassociates.com";
+
 export const company = {
   name: "Delphin Associates",
   tagline: "We Create Comfort.",
@@ -12,7 +14,7 @@ export const company = {
     { label: "+91 98412 43345", href: "tel:+919841243345" },
     { label: "+91 99403 06399", href: "tel:+919940306399" },
   ],
-  emails: ["delphinassociates@gmail.com", "nanchilassociates@gmail.com"],
+  emails: ["delphinassociates@gmail.com", publicContactEmail, "nanchilassociates@gmail.com"],
   hours: "Mon - Sat, 9:00 AM - 6:00 PM",
   loginUrl: "https://delphinassociates-app.vercel.app/",
   socials: {

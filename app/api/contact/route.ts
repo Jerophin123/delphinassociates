@@ -9,11 +9,17 @@ let transporter: nodemailer.Transporter;
 
 function getTransporter() {
   if (!transporter) {
-    const user = process.env.GMAIL_USER || 'delphinassociates@gmail.com';
-    const pass = process.env.GMAIL_APP_PASSWORD || 'wdfkpcdbzolfrurw'; // Hardcoded fallback based on DAAuto scripts if env not present
+    const host = process.env.ZOHO_SMTP_HOST;
+    const user = process.env.ZOHO_MAIL_USER;
+    const pass = process.env.ZOHO_APP_PASSWORD;
+    if (!host || !user || !pass) {
+      throw new Error('Zoho SMTP configuration is incomplete');
+    }
 
     transporter = nodemailer.createTransport({
-      service: 'gmail',
+      host,
+      port: 465,
+      secure: true,
       auth: {
         user,
         pass
@@ -35,7 +41,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const t = getTransporter();
+    const mailbox = process.env.ZOHO_MAIL_USER;
 
     const clientEmailHTML = getClientEmailHTML(data);
     const adminEmailHTML = getAdminEmailHTML(data);
@@ -51,7 +57,7 @@ export async function POST(request: Request) {
 
     // Prepare email to the user (Contact Confirmation)
     const clientMailOptions = {
-      from: "Delphin Associates <delphinassociates@gmail.com>",
+      from: `Delphin Associates <${mailbox}>`,
       to: data.email,
       subject: "We received your message",
       html: clientEmailHTML,
@@ -60,8 +66,8 @@ export async function POST(request: Request) {
 
     // Prepare email to admin (New Contact Alert)
     const adminMailOptions = {
-      from: "Delphin Associates <delphinassociates@gmail.com>",
-      to: process.env.GMAIL_USER || "delphinassociates@gmail.com",
+      from: `Delphin Associates <${mailbox}>`,
+      to: process.env.CONTACT_FORM_RECIPIENTS?.trim(),
       subject: "New Contact Form Submission",
       html: adminEmailHTML,
       replyTo: data.email,
@@ -71,6 +77,10 @@ export async function POST(request: Request) {
     // Send both emails in parallel
     let emailStatus = 'Sent Successfully';
     try {
+      if (!adminMailOptions.to) {
+        throw new Error('CONTACT_FORM_RECIPIENTS is required');
+      }
+      const t = getTransporter();
       await Promise.all([
         t.sendMail(clientMailOptions),
         t.sendMail(adminMailOptions),

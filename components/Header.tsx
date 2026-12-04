@@ -129,9 +129,18 @@ export default function Header() {
               <a href={company.phones[0].href} className="flex items-center gap-2 transition-colors hover:text-gold-400">
                 <Phone className="h-3.5 w-3.5 text-gold-500" aria-hidden /> {company.phones[0].label}
               </a>
-              <a href={`mailto:${company.emails[0]}`} className="flex items-center gap-2 transition-colors hover:text-gold-400">
-                <Mail className="h-3.5 w-3.5 text-gold-500" aria-hidden /> {company.emails[0]}
-              </a>
+              <div className="flex items-center gap-2">
+                <Mail className="h-3.5 w-3.5 shrink-0 text-gold-500" aria-hidden />
+                <div className="flex items-center gap-3">
+                  <a href={`mailto:${company.emails[0]}`} className="transition-colors hover:text-gold-400">
+                    {company.emails[0]}
+                  </a>
+                  <span aria-hidden="true">|</span>
+                  <a href={`mailto:${company.emails[1]}`} className="transition-colors hover:text-gold-400">
+                    {company.emails[1]}
+                  </a>
+                </div>
+              </div>
               <span className="flex items-center gap-2">
                 <Clock className="h-3.5 w-3.5 text-gold-500" aria-hidden /> {company.hours}
               </span>
@@ -273,9 +282,18 @@ export default function Header() {
                       <Phone className="h-3.5 w-3.5 shrink-0 text-gold-500" aria-hidden /> {p.label}
                     </a>
                   ))}
-                  <a href={`mailto:${company.emails[0]}`} className="col-span-2 flex items-center gap-2 truncate">
-                    <Mail className="h-3.5 w-3.5 shrink-0 text-gold-500" aria-hidden /> {company.emails[0]}
-                  </a>
+                  <div className="col-span-2 flex items-start gap-2">
+                    <Mail className="h-3.5 w-3.5 shrink-0 text-gold-500" aria-hidden />
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <a href={`mailto:${company.emails[0]}`} className="transition-colors hover:text-gold-400">
+                        {company.emails[0]}
+                      </a>
+                      <span aria-hidden="true">|</span>
+                      <a href={`mailto:${company.emails[1]}`} className="transition-colors hover:text-gold-400">
+                        {company.emails[1]}
+                      </a>
+                    </div>
+                  </div>
                 </div>
                 <div className="flex items-center justify-between border-t border-paper/10 pt-[1.8svh]">
                   <div className="flex gap-5 text-paper/70">

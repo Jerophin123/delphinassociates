@@ -14,7 +14,7 @@ Business name : Delphin Associates
 Address       : No. 261A, 6th Main Road, LIC Nagar, Madipakkam, Chennai - 600 091, Tamil Nadu, India
 Phone         : +91 98412 43345
 Alt phone     : +91 99403 06399
-Email         : delphinassociates@gmail.com
+Email         : delphin@delphinassociates.com
 Website       : https://www.delphinassociates.com
 Category      : Civil Construction / Building Contractor / Construction Consultant
 Founded       : 1999
